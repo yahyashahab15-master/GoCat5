@@ -600,3 +600,81 @@
 @media (min-width: 641px) and (max-width: 1180px) {
   .home-feed-video-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
 }
+
+
+/* Reels: visible touch controls on mobile without covering the video/caption. */
+.reel-action-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.reel-action-icon{display:grid;place-items:center;line-height:1}
+.reel-action-label{font-size:10px;line-height:1.1;font-weight:750}
+.reel-count{font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  #page-reels .reels-feed{
+    width:100%;
+    height:clamp(330px,calc(100svh - 265px),600px);
+    min-height:0;
+    max-height:none;
+    flex:1 1 auto;
+    border-radius:12px;
+  }
+  #page-reels .reel-actions{
+    left:10px;
+    right:10px;
+    bottom:10px;
+    display:flex;
+    flex-direction:row;
+    align-items:stretch;
+    justify-content:space-around;
+    gap:3px;
+    padding:6px 8px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:16px;
+    background:rgba(5,12,9,.72);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  #page-reels .reel-action-group{
+    display:flex;
+    flex:1 1 0;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    min-width:0;
+  }
+  #page-reels .reel-action{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    width:100%;
+    min-width:0;
+    height:auto;
+    min-height:49px;
+    padding:5px 2px;
+    border-radius:11px;
+    background:transparent;
+    box-shadow:none;
+  }
+  #page-reels .reel-action-icon svg{width:20px;height:20px}
+  #page-reels .reel-action-label{font-size:10px;line-height:1.1;white-space:nowrap}
+  #page-reels .reel-count{margin:0;font-size:10px;line-height:1}
+  #page-reels .reel-info{
+    left:12px;
+    right:12px;
+    bottom:94px;
+    max-height:36%;
+    overflow:hidden;
+  }
+  #page-reels .reel-caption{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+  }
+}
+@media(max-width:380px){
+  #page-reels .reel-action-label{font-size:9px}
+  #page-reels .reel-actions{left:7px;right:7px;padding:5px 4px}
+}
