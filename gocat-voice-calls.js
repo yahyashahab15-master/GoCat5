@@ -300,10 +300,14 @@
   }
 
 
+
+  const CALL_PUSH_PUBLIC_KEY = "BKl4Upf2Huap7Z1LoprzNP8tkA0PoSSBl4QyG_tqK7H1t7BrpV1CdshvNhx4fVWcJhrH2uSu0T6dIB59VcSE";
+
   function updateCallAlertButton() {
     const button = $("gocatEnableCallAlerts");
     if (!button) return;
-    const supported = "Notification" in window;
+    const supported = "Notification" in window &&
+      "serviceWorker" in navigator && "PushManager" in window;
     const enabled = supported && Notification.permission === "granted";
     button.disabled = !supported || Notification.permission === "denied";
     button.innerHTML = enabled
@@ -313,13 +317,43 @@
         : '<span aria-hidden="true">♧</span><span>Alerts unavailable</span>';
     button.setAttribute("aria-pressed", String(enabled));
     button.title = enabled
-      ? "System call notifications are enabled on this device"
-      : "Allow GoCat notifications while the site or installed app is running";
+      ? "Background call alerts are enabled on this device"
+      : "Allow GoCat notifications while the browser is in the background";
+  }
+
+  function base64UrlToBytes(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = window.atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index++) bytes[index] = raw.charCodeAt(index);
+    return bytes;
+  }
+
+  async function removeCurrentPushSubscription() {
+    if (!currentUser || !db || !navigator.serviceWorker) return;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration("/");
+      const subscription = await registration?.pushManager?.getSubscription();
+      if (!subscription) return;
+      const result = await db.from("gocat_push_subscriptions")
+        .delete()
+        .eq("user_id", String(currentUser.id))
+        .eq("endpoint", subscription.endpoint);
+      if (result.error) console.warn("GoCat push subscription cleanup:", result.error.message);
+    } catch (error) {
+      console.warn("GoCat push subscription cleanup:", error);
+    }
   }
 
   async function enableCallNotifications() {
-    if (!("Notification" in window)) {
-      showToast("This browser does not support system notifications. Try an updated browser.");
+    if (!currentUser || !db) {
+      showToast("Sign in to enable incoming call alerts.");
+      return;
+    }
+    if (!("Notification" in window) || !("serviceWorker" in navigator) ||
+        !("PushManager" in window)) {
+      showToast("This browser does not support background call alerts. Keep GoCat open to receive calls.");
       updateCallAlertButton();
       return;
     }
@@ -336,37 +370,63 @@
         showToast("Call alerts were not enabled. Allow notifications for GoCat in your browser settings.");
         return;
       }
-      showToast("GoCat call alerts are enabled on this device.");
+
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.pushManager) {
+        throw new Error("Background notifications are unavailable in this browser.");
+      }
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(CALL_PUSH_PUBLIC_KEY)
+        });
+      }
+
+      const keys = subscription.toJSON().keys || {};
+      if (!keys.p256dh || !keys.auth) {
+        throw new Error("The browser did not return secure notification keys.");
+      }
+      const saved = await db.from("gocat_push_subscriptions").upsert({
+        user_id: String(currentUser.id),
+        endpoint: subscription.endpoint,
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,endpoint" });
+      if (saved.error) throw saved.error;
+
+      updateCallAlertButton();
+      showToast("Background call alerts are enabled on this device.");
     } catch (error) {
-      console.warn("GoCat notification permission:", error);
-      showToast("Could not enable call alerts in this browser.");
+      console.warn("GoCat web push setup:", error);
+      showToast("Could not enable background call alerts: " + (error.message || error));
     }
   }
 
-  function notifyIncomingCall(invite) {
-    if (!invite || !document.hidden || !("Notification" in window) ||
-        Notification.permission !== "granted") return;
-    const options = {
-      body: getUsername(invite.callerId) + " is calling you on GoCat.",
-      icon: "/gocat-logo.svg",
-      badge: "/gocat-logo.svg",
-      tag: "gocat-call-" + invite.id,
-      renotify: true,
-      requireInteraction: true,
-      vibrate: [250, 120, 250],
-      data: { callId: invite.id }
-    };
-    if (navigator.serviceWorker) {
-      navigator.serviceWorker.ready
-        .then(registration => registration.showNotification("Incoming GoCat call", options))
-        .catch(error => {
-          console.warn("GoCat background call notification:", error);
-          try { new Notification("Incoming GoCat call", options); } catch {}
-        });
-    } else {
-      try { new Notification("Incoming GoCat call", options); } catch (error) {
-        console.warn("GoCat call notification:", error);
+  async function notifyCallRecipient(inviteId) {
+    if (!db || !currentUser || !inviteId) return;
+    try {
+      const session = await db.auth.getSession();
+      const accessToken = session.data?.session?.access_token;
+      if (session.error || !accessToken) {
+        throw session.error || new Error("Your GoCat login session expired.");
       }
+      const response = await fetch("/api/calls/push", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + accessToken
+        },
+        body: JSON.stringify({ callId: inviteId })
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "The background call alert could not be sent.");
+      }
+    } catch (error) {
+      // The in-app Realtime/polling inbox remains the fallback if push is disabled.
+      console.warn("GoCat background call alert:", error.message || error);
     }
   }
 
@@ -879,6 +939,7 @@
         throw new Error("The invitation could not be sent. Reopen the conversation and try calling again.");
       }
       call.inviteStatus = "ringing";
+      notifyCallRecipient(call.id);
       call.ringTimer = setTimeout(function () {
         if (activeCall === call && call.inviteStatus === "ringing") {
           endActiveCall("No answer. The invitation expired.", true, true);
@@ -1071,6 +1132,7 @@
   }
 
   async function cleanupAppSession() {
+    await removeCurrentPushSubscription();
     if (activeCall) await endActiveCall("", true, false);
     else dismissIncomingCall();
     await disconnectVoiceInbox();
@@ -1082,7 +1144,6 @@
     $("gocatEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     updateCallAlertButton();
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden && incomingInvite) notifyIncomingCall(incomingInvite);
     });
 
     const title = $("chatTitle");
