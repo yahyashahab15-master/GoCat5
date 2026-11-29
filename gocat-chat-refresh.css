@@ -12,6 +12,7 @@
 .gocat-call-alert-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .gocat-call-alert-btn:active { transform: scale(.98); }
 .gocat-call-alert-btn:disabled { opacity: .55; cursor: not-allowed; }
+.gocat-voice-settings-card .gocat-call-alert-btn { margin: 4px 0 12px; }
 .chat-layout {
   display: grid !important; grid-template-columns: minmax(295px, 340px) minmax(0, 1fr);
   gap: 16px; width: 100%; height: min(790px, calc(100svh - 205px));
