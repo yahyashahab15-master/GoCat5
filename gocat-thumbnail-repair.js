@@ -22,15 +22,48 @@
 
   function setStatus(message) {
     const status = $("gocatThumbnailRepairStatus");
+    const homeStatus = $("gocatThumbnailRepairHomeStatus");
     if (status) status.textContent = message;
+    if (homeStatus) homeStatus.textContent = message;
   }
 
   function refreshButton() {
-    const button = $("gocatThumbnailRepairBtn");
-    if (!button) return;
     const count = allowedVideos().length;
-    button.hidden = count === 0 || running;
-    button.textContent = "Generate missing thumbnails (" + count + ")";
+    const button = $("gocatThumbnailRepairBtn");
+    if (button) {
+      button.hidden = count === 0;
+      button.disabled = running;
+      button.textContent = running
+        ? "Generating thumbnails…"
+        : "Generate missing thumbnails (" + count + ")";
+    }
+
+    const home = $("gocatThumbnailRepairHome");
+    const homeButton = $("gocatThumbnailRepairHomeBtn");
+    if (home) {
+      home.hidden = count === 0 || !currentUser;
+      if (homeButton) {
+        homeButton.disabled = running;
+        homeButton.textContent = running
+          ? "Generating…"
+          : "Generate thumbnails (" + count + ")";
+      }
+    }
+  }
+
+  function mountHome() {
+    const anchor = document.querySelector("#page-home .chips-bar");
+    if (!anchor || $("gocatThumbnailRepairHome")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "gocatThumbnailRepairHome";
+    wrap.className = "gocat-thumbnail-repair-home";
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div><p><strong>Missing video thumbnails</strong></p>' +
+      '<p class="gocat-thumbnail-repair-home-status" id="gocatThumbnailRepairHomeStatus" role="status" aria-live="polite"></p></div>' +
+      '<button type="button" class="soft-btn" id="gocatThumbnailRepairHomeBtn">Generate thumbnails</button>';
+    anchor.insertAdjacentElement("afterend", wrap);
+    $("gocatThumbnailRepairHomeBtn")?.addEventListener("click", repairMissingThumbnails);
   }
 
   function mount() {
@@ -187,7 +220,9 @@
     const button = $("gocatThumbnailRepairBtn");
     if (button) { button.disabled = true; button.hidden = false; button.textContent = "Generating…"; }
     let success = 0, failed = 0;
+    const failures = [];
     const total = queue.length;
+    refreshButton();
 
     for (let index = 0; index < total; index++) {
       const video = queue[index];
@@ -198,22 +233,37 @@
         success++;
       } catch (error) {
         failed++;
+        const reason = String(error?.message || error || "Unknown thumbnail error");
+        failures.push((video.title || "Untitled video") + ": " + reason);
         console.warn("GoCat thumbnail repair failed for video", video.id, error);
       }
     }
 
     running = false;
     if (success && typeof renderEverything === "function") renderEverything();
-    setStatus(success + " thumbnail(s) created" + (failed ? "; " + failed + " could not be generated. Check their video CORS/format." : "."));
+    const summary = success + " thumbnail(s) created" +
+      (failed ? "; " + failed + " failed. First error: " + (failures[0] || "Unknown error") : ".");
+    setStatus(summary);
     refreshButton();
   }
 
   function boot() {
     mount();
-    const content = $("studioContent");
-    if (content && "MutationObserver" in window) {
-      const observer = new MutationObserver(refreshButton);
-      observer.observe(content, { childList: true, subtree: true });
+    mountHome();
+    refreshButton();
+
+    if ("MutationObserver" in window) {
+      const studioContent = $("studioContent");
+      if (studioContent) {
+        const studioObserver = new MutationObserver(refreshButton);
+        studioObserver.observe(studioContent, { childList: true, subtree: true });
+      }
+
+      const homeFeed = $("homeFeed");
+      if (homeFeed) {
+        const homeObserver = new MutationObserver(refreshButton);
+        homeObserver.observe(homeFeed, { childList: true, subtree: true });
+      }
     }
   }
 
