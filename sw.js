@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "gocat-shell-v27";
+const CACHE_NAME = "gocat-shell-v28";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -106,6 +106,30 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch { payload = { title: "Incoming GoCat call", body: "Someone is calling you on GoCat." }; }
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    // The in-page call overlay/ringtone handles a visible GoCat tab. Show a
+    // system notification only when every open GoCat window is in background.
+    const visible = windows.some(client => client.visibilityState === "visible");
+    if (visible) return;
+    await self.registration.showNotification(payload.title || "Incoming GoCat call", {
+      body: payload.body || "Someone is calling you on GoCat.",
+      icon: payload.icon || "/gocat-logo.svg",
+      badge: payload.badge || "/gocat-logo.svg",
+      tag: payload.tag || ("gocat-call-" + (payload.callId || "incoming")),
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [250, 120, 250],
+      data: { callId: payload.callId || "", url: payload.url || "/" }
+    });
+  })());
 });
 
 self.addEventListener("notificationclick", event => {
