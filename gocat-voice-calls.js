@@ -32,6 +32,8 @@
   let ringtoneTimer = null;
   let ringtoneContext = null;
   let acceptingInviteId = "";
+  let callPushSubscriptionReady = false;
+  let callPushStateVersion = 0;
 
   function uuid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
@@ -308,19 +310,53 @@
     if (!buttons.length) return;
     const supported = "Notification" in window &&
       "serviceWorker" in navigator && "PushManager" in window;
-    const enabled = supported && Notification.permission === "granted";
+    const permissionGranted = supported && Notification.permission === "granted";
+    const enabled = permissionGranted && callPushSubscriptionReady;
+    const label = !supported
+      ? "Alerts unavailable"
+      : enabled
+        ? "Call alerts on"
+        : permissionGranted
+          ? "Finish call alert setup"
+          : "Enable call alerts";
     buttons.forEach(button => {
       button.disabled = !supported || Notification.permission === "denied";
-      button.innerHTML = enabled
-        ? '<span aria-hidden="true">✓</span><span>Call alerts on</span>'
-        : supported
-          ? '<span aria-hidden="true">♧</span><span>Enable call alerts</span>'
-          : '<span aria-hidden="true">♧</span><span>Alerts unavailable</span>';
+      button.innerHTML = (enabled
+        ? '<span aria-hidden="true">✓</span>'
+        : '<span aria-hidden="true">♧</span>') + '<span>' + label + '</span>';
       button.setAttribute("aria-pressed", String(enabled));
       button.title = enabled
-        ? "Background call alerts are enabled on this device"
-        : "Allow GoCat notifications while the browser is in the background";
+        ? "A background call subscription is saved for this account on this device"
+        : permissionGranted
+          ? "Finish saving this device's call-alert subscription to GoCat"
+          : "Allow GoCat notifications while the browser is in the background";
     });
+  }
+
+  async function refreshCallPushState() {
+    const version = ++callPushStateVersion;
+    callPushSubscriptionReady = false;
+    updateCallAlertButton();
+    if (!currentUser || !db || !("Notification" in window) ||
+        Notification.permission !== "granted" || !navigator.serviceWorker ||
+        !("PushManager" in window)) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+      const saved = await db.from("gocat_push_subscriptions")
+        .select("id")
+        .eq("user_id", String(currentUser.id))
+        .eq("endpoint", subscription.endpoint)
+        .maybeSingle();
+      if (version !== callPushStateVersion) return;
+      callPushSubscriptionReady = !saved.error && !!saved.data;
+      if (saved.error) console.warn("GoCat saved call-alert status:", saved.error.message);
+    } catch (error) {
+      if (version === callPushStateVersion) callPushSubscriptionReady = false;
+      console.warn("GoCat call-alert status check:", error);
+    }
+    if (version === callPushStateVersion) updateCallAlertButton();
   }
 
   function base64UrlToBytes(value) {
@@ -333,6 +369,9 @@
   }
 
   async function removeCurrentPushSubscription() {
+    callPushStateVersion++;
+    callPushSubscriptionReady = false;
+    updateCallAlertButton();
     if (!currentUser || !db || !navigator.serviceWorker) return;
     try {
       const registration = await navigator.serviceWorker.getRegistration("/");
@@ -398,6 +437,8 @@
       }, { onConflict: "user_id,endpoint" });
       if (saved.error) throw saved.error;
 
+      callPushStateVersion++;
+      callPushSubscriptionReady = true;
       updateCallAlertButton();
       showToast("Background call alerts are enabled on this device.");
     } catch (error) {
@@ -1146,9 +1187,11 @@
     $("gocatEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     $("gocatSettingsEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     updateCallAlertButton();
+    refreshCallPushState();
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
         pollIncomingInvites();
+        refreshCallPushState();
         if (incomingInvite) updateCallButton();
       }
     });
@@ -1187,7 +1230,10 @@
 
     if (db && db.auth && typeof db.auth.onAuthStateChange === "function") {
       db.auth.onAuthStateChange(function (event) {
-        if (event === "SIGNED_IN") connectVoiceInbox();
+        if (event === "SIGNED_IN") {
+          connectVoiceInbox();
+          refreshCallPushState();
+        }
         if (event === "SIGNED_OUT") cleanupAppSession();
       });
     }
