@@ -71,10 +71,10 @@
       return "This call is blocked by privacy settings. With Mutual followers, you both need to follow each other, and both accounts must allow voice calls.";
     }
     if (error && (error.name === "NotAllowedError" || error.name === "PermissionDeniedError")) {
-      return "Microphone permission was denied. Allow microphone access for GoCat and try again.";
+      return "Camera or microphone permission was denied. Allow the requested device access for GoCat and try again.";
     }
     if (error && (error.name === "NotFoundError" || error.name === "DevicesNotFoundError")) {
-      return "No microphone was found on this device.";
+      return "No camera or microphone was found on this device.";
     }
     if (error && error.name === "NotReadableError") {
       return "Your microphone is being used by another app. Close that app and try again.";
@@ -398,7 +398,7 @@
         endActiveCall(row.status === "cancelled" ? "The caller cancelled the invitation." : "The call ended.", false, false);
       } else if (row.status === "accepted" && activeCall.role === "caller") {
         activeCall.inviteStatus = "accepted";
-        setCallStatus("Call accepted · connecting audio…");
+        setCallStatus(activeCall.callType === "video" ? "Call accepted · connecting video…" : "Call accepted · connecting audio…");
         if (activeCall.connectTimer) clearTimeout(activeCall.connectTimer);
         activeCall.connectTimer = setTimeout(function () {
           if (activeCall && activeCall.id === row.id && !activeCall.connectedAt) {
@@ -941,6 +941,7 @@
       call.cameraFacing = nextFacing;
       const localVideo = $("gocatCallLocalVideo");
       if (localVideo) {
+        localVideo.style.transform = nextFacing === "user" ? "scaleX(-1)" : "none";
         localVideo.srcObject = call.localStream;
         localVideo.hidden = !nextTrack.enabled;
         localVideo.play().catch(function () {});
@@ -1033,7 +1034,7 @@
       if (peer.connectionState === "connected") {
         setConnected(call);
       } else if (peer.connectionState === "connecting") {
-        setCallStatus("Connecting audio…");
+        setCallStatus(call.callType === "video" ? "Connecting video…" : "Connecting audio…");
       } else if (peer.connectionState === "disconnected") {
         setCallStatus("Connection interrupted · trying to reconnect…");
         if (call.disconnectTimer) clearTimeout(call.disconnectTimer);
@@ -1171,6 +1172,7 @@
         caller_id: String(currentUser.id),
         callee_id: String(remoteId),
         status: "preparing",
+        call_type: callType,
         expires_at: expiresAt
       }).select("id,caller_id,callee_id,status,expires_at,call_type").single();
       if (inserted.error) throw inserted.error;
@@ -1220,8 +1222,8 @@
     const declineButton = $("gocatCallDeclineBtn");
     if (acceptButton) acceptButton.disabled = true;
     if (declineButton) declineButton.disabled = true;
-    setCallOverlay("incoming", "Incoming voice call", getUsername(invite.callerId),
-      "Allow microphone access to answer this call.");
+    setCallOverlay("incoming", "Incoming " + (invite.callType === "video" ? "video" : "voice") + " call", getUsername(invite.callerId),
+      invite.callType === "video" ? "Allow camera and microphone access to answer." : "Allow microphone access to answer this call.");
 
     let stream = null;
     let call = null;
@@ -1293,7 +1295,7 @@
         incomingInvite = invite;
         stopRingtone();
         clearIncomingExpiryTimer();
-        setCallOverlay("incoming", "Incoming voice call", getUsername(invite.callerId),
+        setCallOverlay("incoming", "Incoming " + (invite.callType === "video" ? "video" : "voice") + " call", getUsername(invite.callerId),
           "Could not answer yet. Fix the issue and tap Accept to retry.");
         updateCallButton();
       } else {
