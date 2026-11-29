@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "gocat-shell-v28";
+const CACHE_NAME = "gocat-shell-v29";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -35,7 +35,8 @@ const APP_SHELL = [
   "/gocat-voice-calls.css",
   "/gocat-voice-calls.js",
   "/gocat-chat-refresh.css",
-  "/gocat-chat-refresh.js"
+  "/gocat-chat-refresh.js",
+  "/gocat-masterpiece.css"
 ];
 
 const SHARE_INBOX_DB = "gocat-share-inbox";
