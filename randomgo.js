@@ -4193,16 +4193,97 @@ function chatAttachmentMarkup(message, signedUrl) {
     }
     if (mime.startsWith("audio/")) {
         const isVoiceNote = /^gocat-voice-note-/i.test(String(message.attachment_name || ""));
-        return '<div class="chat-audio-attachment ' + (isVoiceNote ? "gocat-voice-message" : "") + '">' +
-            '<strong>' + (isVoiceNote ? "🎙 Voice message" : name) + '</strong>' +
-            '<audio controls preload="metadata" playsinline data-gocat-audio-player="true" src="' + safeUrl + '" aria-label="' +
-            (isVoiceNote ? "Play voice message" : "Play audio attachment") + '"></audio>' +
+        if (isVoiceNote) {
+            const heights = [7,11,16,9,19,13,23,15,10,20,25,14,9,18,13,8,21,24,15,10,17,12,7,11,19,14,8,13,17,10,6,12];
+            const waveform = heights.map(height =>
+                '<span class="gocat-waveform-bar" style="--bar-height:' + height + 'px"></span>'
+            ).join("");
+            return '<div class="chat-audio-attachment gocat-voice-message">' +
+                '<div class="gocat-voice-player" data-gocat-voice-player>' +
+                    '<button type="button" class="gocat-voice-play" data-gocat-voice-toggle aria-label="Play voice message">▶</button>' +
+                    '<div class="gocat-voice-track">' +
+                        '<div class="gocat-voice-waveform" data-gocat-voice-waveform aria-label="Voice message audio waveform">' + waveform + '</div>' +
+                        '<div class="gocat-voice-time-row"><time data-gocat-voice-current>0:00</time><time data-gocat-voice-duration>0:00</time></div>' +
+                    '</div>' +
+                    '<audio class="gocat-voice-audio" hidden preload="metadata" playsinline data-gocat-voice-audio src="' + safeUrl + '" aria-label="Voice message audio"></audio>' +
+                '</div>' +
+                '<small class="chat-audio-status" data-chat-audio-status>Loading voice message…</small>' +
+                '<a class="chat-audio-download" href="' + safeUrl + '" download="' + name + '">Download audio</a>' +
+            '</div>';
+        }
+        return '<div class="chat-audio-attachment">' +
+            '<strong>' + name + '</strong>' +
+            '<audio controls preload="metadata" playsinline data-gocat-audio-player="true" src="' + safeUrl + '" aria-label="Play audio attachment"></audio>' +
             '<small class="chat-audio-status" data-chat-audio-status>Loading audio…</small>' +
             '<a class="chat-audio-download" href="' + safeUrl + '" download="' + name + '">Download audio</a></div>';
     }
     return '<a class="chat-file-card" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">' +
         '<span>↧</span><div><strong>' + name + '</strong><small>' + sizeLabel + ' · Open file</small></div></a>';
 }
+
+
+function formatGoCatVoiceTime(value) {
+    const seconds = Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function updateGoCatVoicePlayer(player) {
+    if (!player) return;
+    const audio = player.querySelector("[data-gocat-voice-audio]");
+    if (!audio) return;
+    const button = player.querySelector("[data-gocat-voice-toggle]");
+    const current = player.querySelector("[data-gocat-voice-current]");
+    const duration = player.querySelector("[data-gocat-voice-duration]");
+    const bars = Array.from(player.querySelectorAll(".gocat-waveform-bar"));
+    const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const progress = total > 0 ? Math.max(0, Math.min(1, audio.currentTime / total)) : 0;
+    bars.forEach((bar, index) => bar.classList.toggle("is-played", index / Math.max(1, bars.length) <= progress));
+    if (current) current.textContent = formatGoCatVoiceTime(audio.currentTime);
+    if (duration) duration.textContent = formatGoCatVoiceTime(total);
+    if (button) {
+        button.textContent = audio.paused ? "▶" : "Ⅱ";
+        button.setAttribute("aria-label", audio.paused ? "Play voice message" : "Pause voice message");
+        player.classList.toggle("is-playing", !audio.paused);
+    }
+}
+
+document.addEventListener("click", async event => {
+    const button = event.target.closest("[data-gocat-voice-toggle]");
+    if (!button) return;
+    const player = button.closest("[data-gocat-voice-player]");
+    const audio = player?.querySelector("[data-gocat-voice-audio]");
+    if (!audio) return;
+    try {
+        if (audio.paused) {
+            document.querySelectorAll("[data-gocat-voice-audio]").forEach(other => {
+                if (other !== audio) other.pause();
+            });
+            await audio.play();
+        } else {
+            audio.pause();
+        }
+        updateGoCatVoicePlayer(player);
+    } catch (error) {
+        const status = player.querySelector("[data-chat-audio-status]");
+        if (status) status.textContent = "Could not play this voice message. Try Download audio.";
+        console.warn("GoCat voice-message playback:", error?.message || error);
+    }
+});
+
+["loadedmetadata", "durationchange", "timeupdate", "play", "playing", "pause", "ended", "error"].forEach(eventName => {
+    document.addEventListener(eventName, event => {
+        const audio = event.target;
+        if (!(audio instanceof HTMLAudioElement) || !audio.matches("[data-gocat-voice-audio]")) return;
+        const player = audio.closest("[data-gocat-voice-player]");
+        updateGoCatVoicePlayer(player);
+        const status = player?.querySelector("[data-chat-audio-status]");
+        if (!status) return;
+        if (eventName === "error") status.textContent = "This browser could not decode the audio. Try Download audio.";
+        else if (eventName === "playing") status.textContent = "Playing voice message";
+        else if (eventName === "ended") status.textContent = "Voice message finished";
+        else if (eventName === "loadedmetadata" && Number.isFinite(audio.duration)) status.textContent = "Voice message";
+    }, true);
+});
 
 const CHAT_REACTION_OPTIONS = ["👍", "❤️", "😂", "😮", "🎉", "🔥", "👏", "🙌"];
 
