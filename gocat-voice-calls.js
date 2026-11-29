@@ -1242,7 +1242,10 @@
       const originalStart = window.startGoCat;
       window.startGoCat = async function () {
         const result = await originalStart.apply(this, arguments);
-        if (currentUser) await connectVoiceInbox();
+        if (currentUser) {
+          await connectVoiceInbox();
+          await refreshCallPushState();
+        }
         updateCallButton();
         return result;
       };
@@ -1257,7 +1260,10 @@
       };
     }
 
-    if (currentUser) connectVoiceInbox();
+    if (currentUser) {
+      connectVoiceInbox();
+      refreshCallPushState();
+    }
     updateCallButton();
   }
 
