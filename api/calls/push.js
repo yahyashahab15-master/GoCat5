@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
       return reply(res, 202, { sent: 0 });
     }
 
-    webpush.setVapidDetails("mailto:support@gocat.vercel.app", vapidPublic, vapidPrivate);
+    webpush.setVapidDetails("https://gocat.vercel.app/", vapidPublic, vapidPrivate);
     const payload = JSON.stringify({
       title: "Incoming GoCat call",
       body: "Someone is calling you on GoCat.",
