@@ -31,3 +31,325 @@
 .gocat-call-actions button:hover{filter:brightness(1.08)}
 @media(max-width:680px){.chat-title-actions{flex-wrap:wrap;gap:7px}.gocat-call-start-btn{min-height:31px;padding:6px 8px}.gocat-call-dialog{padding:27px 18px 22px;border-radius:21px}.gocat-call-actions{gap:7px}.gocat-call-actions button{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){.gocat-call-dialog{animation:none}}
+
+
+/* ---------- Full-screen GoCat call experience ---------- */
+.gocat-call-overlay {
+  position: fixed;
+  z-index: 10001;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  isolation: isolate;
+}
+.gocat-call-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(1, 8, 5, .88);
+  backdrop-filter: blur(18px);
+}
+.gocat-call-dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(100%, 940px);
+  max-height: min(92dvh, 900px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(135, 226, 174, .20);
+  border-radius: 28px;
+  background: #0c1710;
+  color: #f5fff8;
+  box-shadow: 0 36px 110px rgba(0,0,0,.55);
+  text-align: left;
+  animation: gocatCallIn .22s ease-out;
+}
+.gocat-call-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 20px 23px 15px;
+  background: linear-gradient(120deg, #102318, #0c1710);
+}
+.gocat-call-close {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(235,255,241,.13);
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.gocat-call-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.gocat-call-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  overflow: hidden;
+  border: 2px solid rgba(81,224,155,.65);
+  border-radius: 50%;
+  background: linear-gradient(145deg,#1b5237,#153020);
+  color: #d9ffea;
+  font-size: 21px;
+  font-weight: 850;
+  box-shadow: 0 0 0 5px rgba(37,199,125,.09);
+}
+.gocat-call-avatar img,
+.gocat-call-stage-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gocat-call-avatar img[hidden],
+.gocat-call-stage-avatar img[hidden] { display: none; }
+.gocat-call-heading-copy { display: grid; gap: 2px; min-width: 0; }
+.gocat-call-eyebrow {
+  color: #67e5a7;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .17em;
+}
+.gocat-call-dialog h2 {
+  margin: 0;
+  color: #f5fff8;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.gocat-call-dialog p {
+  margin: 2px 0 0;
+  color: #a8c0b0;
+  font-size: 12px;
+}
+.gocat-call-status {
+  min-height: 24px;
+  align-self: center;
+  padding: 7px 11px;
+  border: 1px solid rgba(130,225,168,.18);
+  border-radius: 999px;
+  background: rgba(56,178,112,.10);
+  color: #c9f7dc;
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gocat-call-video-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  max-height: 62dvh;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(30,111,69,.42), transparent 55%),
+    linear-gradient(145deg,#13251a,#070e09);
+}
+.gocat-call-video-stage[hidden] { display: none !important; }
+.gocat-call-video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: #f4fff7;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 44%,rgba(49,174,111,.18),transparent 38%),
+    linear-gradient(145deg,#102519,#07100a);
+}
+.gocat-call-video-placeholder[hidden] { display: none !important; }
+.gocat-call-stage-avatar {
+  display: grid;
+  place-items: center;
+  width: 106px;
+  height: 106px;
+  overflow: hidden;
+  border: 2px solid rgba(112,231,164,.55);
+  border-radius: 50%;
+  background: linear-gradient(145deg,#1b6040,#10281b);
+  box-shadow: 0 0 0 10px rgba(58,203,126,.08),0 12px 45px rgba(0,0,0,.25);
+  color: #e1ffec;
+  font-size: 39px;
+  font-weight: 850;
+}
+.gocat-call-video-placeholder strong { font-size: 16px; }
+.gocat-call-video-placeholder small { max-width: 290px; color: #9bb8a5; font-size: 11px; line-height: 1.5; }
+.gocat-call-remote-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #050907;
+}
+.gocat-call-remote-video[hidden],
+.gocat-call-local-video[hidden] { display: none !important; }
+.gocat-call-local-video {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 18px;
+  width: clamp(112px, 20vw, 205px);
+  aspect-ratio: 4 / 3;
+  border: 2px solid rgba(255,255,255,.78);
+  border-radius: 17px;
+  background: #18251d;
+  object-fit: cover;
+  box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  transform: scaleX(-1);
+}
+.gocat-call-video-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 24%;
+  pointer-events: none;
+  background: linear-gradient(transparent,rgba(0,0,0,.25));
+}
+.gocat-call-network-note {
+  max-width: 580px;
+  margin: 9px auto 0;
+  padding: 0 20px;
+  color: #9bb8a5;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+.gocat-call-dialog audio { display: none; }
+.gocat-call-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(11px, 2vw, 22px);
+  width: 100%;
+  margin: auto 0 0;
+  padding: 19px 20px 22px;
+  background: linear-gradient(180deg,#0c1710,#08110b);
+}
+.gocat-call-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 70px;
+  min-height: 67px;
+  padding: 8px 11px;
+  border: 1px solid rgba(220,255,232,.13);
+  border-radius: 17px;
+  background: #1a2a20;
+  color: #f2fff6;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .16s ease,background .16s ease,border-color .16s ease;
+}
+.gocat-call-actions button > span { font-size: 20px; line-height: 1; }
+.gocat-call-actions button > small { font-size: 10px; color: #d2e6d9; white-space: nowrap; }
+.gocat-call-actions button:hover:not(:disabled) { transform: translateY(-2px); background: #263c2d; }
+.gocat-call-actions button[hidden] { display: none !important; }
+.gocat-call-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.gocat-call-actions .gocat-call-accept {
+  border-color: transparent;
+  border-radius: 18px;
+  background: #19c982;
+  color: #052316;
+}
+.gocat-call-actions .gocat-call-accept small { color: #052316; }
+.gocat-call-actions .gocat-call-decline,
+.gocat-call-actions .gocat-call-hangup {
+  border-color: rgba(246,104,113,.35);
+  background: #d94e59;
+  color: #fff;
+}
+.gocat-call-actions .gocat-call-decline small,
+.gocat-call-actions .gocat-call-hangup small { color: #fff; }
+.gocat-call-actions .gocat-call-control.is-off {
+  border-color: rgba(255,255,255,.08);
+  background: #29332d;
+  color: #ffdadb;
+}
+.gocat-call-dialog:not(.is-video-call) .gocat-call-actions { padding-top: 15px; }
+@media(max-width:680px) {
+  .gocat-call-overlay { display: block; padding: 0; }
+  .gocat-call-backdrop { background: #050b07; backdrop-filter: none; }
+  .gocat-call-dialog {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .gocat-call-header {
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+    padding: calc(15px + env(safe-area-inset-top)) 16px 13px;
+  }
+  .gocat-call-avatar { width: 47px; height: 47px; flex-basis: 47px; }
+  .gocat-call-dialog h2 { font-size: 17px; }
+  .gocat-call-status { justify-self: start; margin-left: 60px; min-height: 20px; padding: 4px 9px; font-size: 10px; }
+  .gocat-call-close { top: calc(14px + env(safe-area-inset-top)); right: 14px; }
+  .gocat-call-video-stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 220px;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .gocat-call-stage-avatar { width: 92px; height: 92px; }
+  .gocat-call-local-video {
+    right: 13px;
+    bottom: 14px;
+    width: clamp(105px, 30vw, 145px);
+    border-radius: 13px;
+  }
+  .gocat-call-network-note { padding: 0 16px; font-size: 9px; }
+  .gocat-call-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 15px 12px calc(17px + env(safe-area-inset-bottom));
+  }
+  .gocat-call-actions button {
+    flex: 1 1 62px;
+    min-width: 0;
+    max-width: 100px;
+    min-height: 62px;
+    padding: 7px 5px;
+    border-radius: 16px;
+  }
+  .gocat-call-actions button > span { font-size: 19px; }
+  .gocat-call-actions button > small { font-size: 9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gocat-call-dialog,.gocat-call-actions button { animation:none;transition:none; }
+}
