@@ -353,3 +353,37 @@
 @media(prefers-reduced-motion:reduce) {
   .gocat-call-dialog,.gocat-call-actions button { animation:none;transition:none; }
 }
+
+
+/* Chat entry actions for voice and video calls. */
+.gocat-video-call-start-btn {
+  border-color: rgba(67, 183, 235, .30);
+  background: rgba(67, 183, 235, .09);
+}
+.gocat-video-call-start-btn:hover:not(:disabled) {
+  border-color: rgba(67, 183, 235, .62);
+  background: rgba(67, 183, 235, .16);
+}
+.gocat-call-overlay:not(.is-video-call) .gocat-call-dialog .gocat-call-actions {
+  padding-top: 15px;
+}
+@media(max-width:680px) {
+  .chat-title-actions { flex-wrap: nowrap; gap: 5px; }
+  .chat-title-actions .gocat-call-start-btn {
+    min-height: 35px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+  .chat-title-actions .gocat-call-start-btn span { font-size: 10px; }
+}
+@media(max-width:380px) {
+  .chat-title-actions .gocat-call-start-btn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 0;
+  }
+  .chat-title-actions .gocat-call-start-btn span { display: none; }
+}
