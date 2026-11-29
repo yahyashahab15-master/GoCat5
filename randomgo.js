@@ -4018,7 +4018,9 @@ async function refreshChatInboxPreviews(force = false) {
         chatInboxPreviewMap = previews;
         chatInboxPreviewFetchedAt = Date.now();
         paintChatInboxPreviews();
-    })();
+    })().catch(error => {
+        console.warn("GoCat inbox preview refresh failed:", error?.message || error);
+    });
 
     try {
         await chatInboxPreviewPromise;
