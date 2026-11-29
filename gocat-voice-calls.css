@@ -387,3 +387,9 @@
   }
   .chat-title-actions .gocat-call-start-btn span { display: none; }
 }
+
+
+/* Clear, actionable device notification permission guidance */
+.gocat-call-alert-help{margin:9px 0 12px;color:var(--muted);font-size:11px;line-height:1.55}
+.gocat-call-alert-btn:disabled{cursor:not-allowed;opacity:.55}
+.gocat-call-alert-btn:not(:disabled){cursor:pointer}
