@@ -91,27 +91,47 @@
     overlay.innerHTML =
       '<button class="gocat-call-backdrop" type="button" data-call-dismiss aria-label="Close call window"></button>' +
       '<section class="gocat-call-dialog" role="dialog" aria-modal="true" aria-labelledby="gocatCallTitle">' +
-        '<button id="gocatCallCloseBtn" class="gocat-call-close" type="button" aria-label="Close voice call window">×</button>' +
-        '<div class="gocat-call-avatar" aria-hidden="true">☎</div>' +
-        '<span class="gocat-call-eyebrow">GOCAT PRIVATE VOICE</span>' +
-        '<h2 id="gocatCallTitle">Voice call</h2>' +
-        '<p id="gocatCallSubtitle">One-to-one voice connection</p>' +
-        '<div id="gocatCallStatus" class="gocat-call-status" aria-live="polite">Ready</div>' +
-        '<div class="gocat-call-network-note">GoCat connects browsers directly when possible. This free version has no TURN relay, so some networks may not connect.</div>' +
-        '<audio id="gocatCallRemoteAudio" autoplay playsinline controls></audio>' +
-        '<div class="gocat-call-actions">' +
-          '<button id="gocatCallAcceptBtn" type="button" class="gocat-call-accept" hidden>Accept</button>' +
-          '<button id="gocatCallDeclineBtn" type="button" class="gocat-call-decline" hidden>Decline</button>' +
-          '<button id="gocatCallMuteBtn" type="button" class="gocat-call-mute" hidden>Mute mic</button>' +
-          '<button id="gocatCallSpeakerBtn" type="button" class="gocat-call-speaker" hidden>Mute speaker</button>' +
-          '<button id="gocatCallHangupBtn" type="button" class="gocat-call-hangup" hidden>End call</button>' +
+        '<header class="gocat-call-header">' +
+          '<button id="gocatCallCloseBtn" class="gocat-call-close" type="button" aria-label="Close call window">×</button>' +
+          '<div class="gocat-call-identity">' +
+            '<span class="gocat-call-avatar"><img id="gocatCallAvatarImage" alt="" hidden><span id="gocatCallAvatarFallback">G</span></span>' +
+            '<div class="gocat-call-heading-copy">' +
+              '<span id="gocatCallEyebrow" class="gocat-call-eyebrow">GOCAT PRIVATE CALL</span>' +
+              '<h2 id="gocatCallTitle">Voice call</h2>' +
+              '<p id="gocatCallSubtitle">One-to-one call</p>' +
+            '</div>' +
+          '</div>' +
+          '<div id="gocatCallStatus" class="gocat-call-status" aria-live="polite">Ready</div>' +
+        '</header>' +
+        '<div id="gocatCallVideoStage" class="gocat-call-video-stage" hidden>' +
+          '<div id="gocatCallVideoPlaceholder" class="gocat-call-video-placeholder">' +
+            '<span class="gocat-call-stage-avatar"><img id="gocatCallStageAvatarImage" alt="" hidden><span id="gocatCallStageAvatarFallback">G</span></span>' +
+            '<strong id="gocatCallStageName">Waiting for video…</strong>' +
+            '<small>Your camera stays off until you accept a video call.</small>' +
+          '</div>' +
+          '<video id="gocatCallRemoteVideo" class="gocat-call-remote-video" autoplay playsinline hidden></video>' +
+          '<video id="gocatCallLocalVideo" class="gocat-call-local-video" autoplay playsinline muted hidden></video>' +
+          '<span class="gocat-call-video-shade" aria-hidden="true"></span>' +
         '</div>' +
+        '<div id="gocatCallNetworkNote" class="gocat-call-network-note">Calls connect directly when the network allows it. Some networks may need a relay connection.</div>' +
+        '<audio id="gocatCallRemoteAudio" autoplay playsinline></audio>' +
+        '<footer class="gocat-call-actions">' +
+          '<button id="gocatCallAcceptBtn" type="button" class="gocat-call-accept" hidden><span>✓</span><small>Accept</small></button>' +
+          '<button id="gocatCallDeclineBtn" type="button" class="gocat-call-decline" hidden><span>✕</span><small>Decline</small></button>' +
+          '<button id="gocatCallMuteBtn" type="button" class="gocat-call-control gocat-call-mute" hidden><span>🎙</span><small>Mute</small></button>' +
+          '<button id="gocatCallCameraBtn" type="button" class="gocat-call-control gocat-call-camera" hidden><span>📷</span><small>Camera off</small></button>' +
+          '<button id="gocatCallFlipBtn" type="button" class="gocat-call-control gocat-call-flip" hidden><span>↻</span><small>Flip</small></button>' +
+          '<button id="gocatCallSpeakerBtn" type="button" class="gocat-call-control gocat-call-speaker" hidden><span>🔊</span><small>Speaker</small></button>' +
+          '<button id="gocatCallHangupBtn" type="button" class="gocat-call-hangup" hidden><span>☎</span><small>End</small></button>' +
+        '</footer>' +
       '</section>';
     document.body.appendChild(overlay);
 
     $("gocatCallAcceptBtn").addEventListener("click", acceptIncomingCall);
     $("gocatCallDeclineBtn").addEventListener("click", declineIncomingCall);
     $("gocatCallMuteBtn").addEventListener("click", toggleMicrophone);
+    $("gocatCallCameraBtn").addEventListener("click", toggleCamera);
+    $("gocatCallFlipBtn").addEventListener("click", switchCamera);
     $("gocatCallSpeakerBtn").addEventListener("click", toggleSpeaker);
     $("gocatCallHangupBtn").addEventListener("click", function () {
       endActiveCall("Call ended.", true, true);
@@ -127,18 +147,91 @@
     return overlay;
   }
 
+  function setCallAvatar(userId) {
+    const user = typeof getUser === "function" ? getUser(userId) : null;
+    const name = user && user.username ? user.username : getUsername(userId);
+    const picture = user && user.avatar_path && typeof storageURL === "function"
+      ? storageURL("profile-avatars", user.avatar_path) : "";
+    const pairs = [
+      ["gocatCallAvatarImage", "gocatCallAvatarFallback"],
+      ["gocatCallStageAvatarImage", "gocatCallStageAvatarFallback"]
+    ];
+    pairs.forEach(function (pair) {
+      const image = $(pair[0]);
+      const fallback = $(pair[1]);
+      if (fallback) fallback.textContent = String(name || "G").slice(0, 1).toUpperCase();
+      if (image) {
+        image.hidden = !picture;
+        if (picture) image.src = picture;
+        else image.removeAttribute("src");
+      }
+    });
+    if ($("gocatCallStageName")) $("gocatCallStageName").textContent = name || "GoCat creator";
+  }
+
+  function updateCallMediaStage(call) {
+    const root = ensureOverlay();
+    const stage = $("gocatCallVideoStage");
+    const localVideo = $("gocatCallLocalVideo");
+    const remoteVideo = $("gocatCallRemoteVideo");
+    const placeholder = $("gocatCallVideoPlaceholder");
+    const isVideo = !!call && call.callType === "video";
+    root.classList.toggle("is-video-call", isVideo);
+    if (stage) stage.hidden = !isVideo;
+    if (!isVideo) {
+      if (localVideo) { localVideo.pause(); localVideo.srcObject = null; localVideo.hidden = true; }
+      if (remoteVideo) { remoteVideo.pause(); remoteVideo.srcObject = null; remoteVideo.hidden = true; }
+      if (placeholder) placeholder.hidden = false;
+      return;
+    }
+
+    if (localVideo && call.localStream) {
+      localVideo.srcObject = call.localStream;
+      const localTracks = call.localStream.getVideoTracks();
+      const cameraOn = localTracks.some(function (track) { return track.enabled && track.readyState === "live"; });
+      localVideo.hidden = !cameraOn;
+      if (cameraOn) localVideo.play().catch(function () {});
+    }
+    if (remoteVideo && call.remoteStream) {
+      const remoteTracks = call.remoteStream.getVideoTracks();
+      const remoteHasVideo = remoteTracks.some(function (track) { return track.readyState === "live"; });
+      remoteVideo.srcObject = call.remoteStream;
+      remoteVideo.hidden = !remoteHasVideo;
+      if (remoteHasVideo) remoteVideo.play().catch(function () {});
+      if (placeholder) placeholder.hidden = remoteHasVideo;
+    } else if (placeholder) {
+      placeholder.hidden = false;
+    }
+  }
+
   function setCallOverlay(mode, title, subtitle, status) {
     const root = ensureOverlay();
     root.hidden = false;
-    $("gocatCallTitle").textContent = title || "Voice call";
+    const call = activeCall;
+    const invite = incomingInvite;
+    const callType = call ? call.callType : (invite && invite.callType) || "audio";
+    const remoteUserId = call ? call.remoteUserId : invite ? invite.callerId : "";
+    $("gocatCallTitle").textContent = title || (callType === "video" ? "Video call" : "Voice call");
     $("gocatCallSubtitle").textContent = subtitle || "";
     $("gocatCallStatus").textContent = status || "";
+    $("gocatCallEyebrow").textContent = callType === "video" ? "GOCAT VIDEO CALL" : "GOCAT VOICE CALL";
     $("gocatCallAcceptBtn").hidden = mode !== "incoming";
     $("gocatCallDeclineBtn").hidden = mode !== "incoming";
     $("gocatCallHangupBtn").hidden = mode === "incoming";
-    $("gocatCallMuteBtn").hidden = mode !== "active";
-    $("gocatCallSpeakerBtn").hidden = mode !== "active";
+    const controlsVisible = mode === "active" || mode === "connecting";
+    $("gocatCallMuteBtn").hidden = !controlsVisible;
+    $("gocatCallSpeakerBtn").hidden = !controlsVisible;
+    $("gocatCallCameraBtn").hidden = !controlsVisible || callType !== "video";
+    $("gocatCallFlipBtn").hidden = !controlsVisible || callType !== "video";
+    $("gocatCallNetworkNote").hidden = callType === "video" && (mode === "active" || mode === "connecting");
     root.dataset.mode = mode;
+    root.dataset.callType = callType;
+    if (remoteUserId) setCallAvatar(remoteUserId);
+    updateCallMediaStage(call);
+    if (call) {
+      syncMuteButton(call);
+      if (callType === "video") syncCameraButton(call);
+    }
   }
 
   function setCallStatus(message) {
@@ -146,27 +239,42 @@
   }
 
   function hideCallOverlay() {
-    if (overlay) overlay.hidden = true;
-    const audio = $("gocatCallRemoteAudio");
-    if (audio) {
-      try { audio.pause(); } catch {}
-      audio.srcObject = null;
-      audio.muted = false;
+    if (overlay) {
+      overlay.hidden = true;
+      overlay.classList.remove("is-video-call");
     }
+    ["gocatCallRemoteAudio", "gocatCallRemoteVideo", "gocatCallLocalVideo"].forEach(function (id) {
+      const media = $(id);
+      if (!media) return;
+      try { media.pause(); } catch {}
+      media.srcObject = null;
+      media.hidden = true;
+    });
+    const speaker = $("gocatCallRemoteAudio");
+    if (speaker) speaker.muted = false;
   }
 
   function updateCallButton() {
     const button = $("chatVoiceCallBtn");
-    if (!button) return;
+    const videoButton = $("chatVideoCallBtn");
     const peerId = directPeerId();
     const enabled = !!currentUser && !!peerId && peerId !== String(currentUser.id) &&
       !activeCall && !incomingInvite;
-    button.disabled = !enabled;
-    button.title = !peerId
-      ? "Open a one-to-one conversation to call"
-      : activeCall || incomingInvite
-        ? "A voice call is already active"
-        : "Start a private one-to-one voice call";
+    [button, videoButton].filter(Boolean).forEach(function (item) { item.disabled = !enabled; });
+    if (button) {
+      button.title = !peerId
+        ? "Open a one-to-one conversation to call"
+        : activeCall || incomingInvite
+          ? "A call is already active"
+          : "Start a private voice call";
+    }
+    if (videoButton) {
+      videoButton.title = !peerId
+        ? "Open a one-to-one conversation to video call"
+        : activeCall || incomingInvite
+          ? "A call is already active"
+          : "Start a private video call";
+    }
   }
 
   function subscribeChannel(channel, label, timeoutMs) {
@@ -236,7 +344,7 @@
       }
 
       const pending = await db.from("gocat_voice_call_invites")
-        .select("id,caller_id,callee_id,status,expires_at")
+        .select("id,caller_id,callee_id,status,expires_at,call_type")
         .eq("callee_id", userId)
         .eq("status", "ringing")
         .gt("expires_at", new Date().toISOString())
@@ -524,10 +632,12 @@
       id: String(row.id),
       callerId: String(row.caller_id),
       calleeId: String(row.callee_id),
+      callType: row.call_type === "video" ? "video" : "audio",
       expiresAt
     };
-    setCallOverlay("incoming", "Incoming voice call", getUsername(incomingInvite.callerId),
-      "Accept to connect your microphone.");
+    const incomingType = incomingInvite.callType === "video" ? "video" : "voice";
+    setCallOverlay("incoming", "Incoming " + incomingType + " call", getUsername(incomingInvite.callerId),
+      incomingInvite.callType === "video" ? "Accept to connect your camera and microphone." : "Accept to connect your microphone.");
     startRingtone();
     // The in-app ring is shown here. Web Push is sent by the caller through /api/calls/push.
     incomingExpiryTimer = setTimeout(function () {
@@ -557,7 +667,10 @@
       role: role,
       remoteUserId: String(remoteUserId),
       inviteStatus: inviteRow.status || "preparing",
+      callType: inviteRow.call_type === "video" ? "video" : "audio",
+      cameraFacing: "user",
       localStream: null,
+      remoteStream: null,
       peer: null,
       signalChannel: null,
       inviteChannel: null,
@@ -653,7 +766,7 @@
     inboxPollInFlight = true;
     try {
       const pending = await db.from("gocat_voice_call_invites")
-        .select("id,caller_id,callee_id,status,expires_at")
+        .select("id,caller_id,callee_id,status,expires_at,call_type")
         .eq("callee_id", String(currentUser.id))
         .eq("status", "ringing")
         .gt("expires_at", new Date().toISOString())
@@ -673,7 +786,7 @@
     call.invitePollInFlight = true;
     try {
       const result = await db.from("gocat_voice_call_invites")
-        .select("id,caller_id,callee_id,status,expires_at")
+        .select("id,caller_id,callee_id,status,expires_at,call_type")
         .eq("id", call.id)
         .maybeSingle();
       if (result.error) throw result.error;
@@ -730,14 +843,24 @@
     if (result.error) throw result.error;
   }
 
-  async function getMicrophone() {
+  async function getCallMedia(videoEnabled) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Microphone recording is not supported in this browser.");
+      throw new Error("Camera and microphone access are not supported in this browser.");
     }
-    if (!window.isSecureContext) throw new Error("Voice calls need a secure HTTPS connection.");
+    if (!window.isSecureContext) throw new Error("GoCat calls need a secure HTTPS connection.");
     return navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: videoEnabled ? {
+        facingMode: { ideal: "user" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 24, max: 30 }
+      } : false
     });
+  }
+
+  async function getMicrophone() {
+    return getCallMedia(false);
   }
 
   function applyInitialMute(call) {
@@ -752,8 +875,21 @@
     const isEnabled = !!call.localStream && call.localStream.getAudioTracks().some(function (track) {
       return track.enabled;
     });
-    button.textContent = isEnabled ? "Mute mic" : "Unmute mic";
+    button.classList.toggle("is-off", !isEnabled);
     button.setAttribute("aria-pressed", String(!isEnabled));
+    button.innerHTML = (isEnabled ? "<span>🎙</span><small>Mute</small>" : "<span>🔇</span><small>Unmute</small>");
+  }
+
+  function syncCameraButton(call) {
+    const button = $("gocatCallCameraBtn");
+    if (!button || activeCall !== call) return;
+    const enabled = !!call.localStream && call.localStream.getVideoTracks().some(function (track) {
+      return track.enabled && track.readyState === "live";
+    });
+    button.classList.toggle("is-off", !enabled);
+    button.setAttribute("aria-pressed", String(!enabled));
+    button.innerHTML = (enabled ? "<span>📷</span><small>Camera on</small>" : "<span>🚫</span><small>Camera off</small>");
+    updateCallMediaStage(call);
   }
 
   function toggleMicrophone() {
@@ -766,12 +902,69 @@
     setCallStatus(shouldEnable ? "Microphone on" : "Microphone muted");
   }
 
+  function toggleCamera() {
+    if (!activeCall || activeCall.callType !== "video" || !activeCall.localStream) return;
+    const tracks = activeCall.localStream.getVideoTracks();
+    if (!tracks.length) return;
+    const shouldEnable = tracks.some(function (track) { return !track.enabled; });
+    tracks.forEach(function (track) { track.enabled = shouldEnable; });
+    syncCameraButton(activeCall);
+    setCallStatus(shouldEnable ? "Camera on" : "Camera off");
+  }
+
+  async function switchCamera() {
+    const call = activeCall;
+    if (!call || call.callType !== "video" || !call.localStream || !navigator.mediaDevices?.getUserMedia) return;
+    const button = $("gocatCallFlipBtn");
+    if (button) button.disabled = true;
+    let replacementStream = null;
+    try {
+      const nextFacing = call.cameraFacing === "environment" ? "user" : "environment";
+      replacementStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      const nextTrack = replacementStream.getVideoTracks()[0];
+      if (!nextTrack) throw new Error("The selected camera is unavailable.");
+      const oldTrack = call.localStream.getVideoTracks()[0];
+      if (oldTrack) nextTrack.enabled = oldTrack.enabled;
+      const sender = call.peer?.getSenders().find(function (item) {
+        return item.track && item.track.kind === "video";
+      });
+      if (sender) await sender.replaceTrack(nextTrack);
+      else if (call.peer) call.peer.addTrack(nextTrack, call.localStream);
+      if (oldTrack) {
+        call.localStream.removeTrack(oldTrack);
+        oldTrack.stop();
+      }
+      call.localStream.addTrack(nextTrack);
+      call.cameraFacing = nextFacing;
+      const localVideo = $("gocatCallLocalVideo");
+      if (localVideo) {
+        localVideo.srcObject = call.localStream;
+        localVideo.hidden = !nextTrack.enabled;
+        localVideo.play().catch(function () {});
+      }
+      syncCameraButton(call);
+      setCallStatus(nextFacing === "environment" ? "Rear camera" : "Front camera");
+      replacementStream = null;
+    } catch (error) {
+      console.warn("GoCat camera switch:", error);
+      showToast("Could not switch camera: " + (error.message || error));
+    } finally {
+      if (replacementStream) replacementStream.getTracks().forEach(function (track) { track.stop(); });
+      if (button) button.disabled = false;
+    }
+  }
+
   function toggleSpeaker() {
     const audio = $("gocatCallRemoteAudio");
     const button = $("gocatCallSpeakerBtn");
     if (!audio || !button) return;
     audio.muted = !audio.muted;
-    button.textContent = audio.muted ? "Unmute speaker" : "Mute speaker";
+    button.classList.toggle("is-off", audio.muted);
+    button.setAttribute("aria-pressed", String(audio.muted));
+    button.innerHTML = audio.muted ? "<span>🔇</span><small>Muted</small>" : "<span>🔊</span><small>Speaker</small>";
   }
 
   function setCallTimer(call) {
@@ -790,7 +983,7 @@
     call.connectedAt = Date.now();
     if (call.connectTimer) clearTimeout(call.connectTimer);
     if (call.ringTimer) clearTimeout(call.ringTimer);
-    setCallOverlay("active", getUsername(call.remoteUserId), "One-to-one voice call", "Connected · 00:00");
+    setCallOverlay("active", getUsername(call.remoteUserId), call.callType === "video" ? "One-to-one video call" : "One-to-one voice call", "Connected · 00:00");
     syncMuteButton(call);
     setCallTimer(call);
   }
@@ -814,12 +1007,25 @@
 
     peer.ontrack = function (event) {
       if (activeCall !== call) return;
+      const stream = event.streams && event.streams[0] ? event.streams[0] : new MediaStream([event.track]);
+      call.remoteStream = stream;
       const audio = $("gocatCallRemoteAudio");
-      if (!audio) return;
-      audio.srcObject = event.streams && event.streams[0] ? event.streams[0] : new MediaStream([event.track]);
-      audio.play().catch(function () {
-        setCallStatus("Connected. Press Play in the audio control to hear the other person.");
-      });
+      if (audio) {
+        audio.srcObject = stream;
+        audio.play().catch(function () {
+          setCallStatus("Connected. Tap the speaker control if audio does not start.");
+        });
+      }
+      if (call.callType === "video" && stream.getVideoTracks().length) {
+        const remoteVideo = $("gocatCallRemoteVideo");
+        if (remoteVideo) {
+          remoteVideo.srcObject = stream;
+          remoteVideo.hidden = false;
+          remoteVideo.muted = true;
+          remoteVideo.play().catch(function () {});
+        }
+        if ($("gocatCallVideoPlaceholder")) $("gocatCallVideoPlaceholder").hidden = true;
+      }
     };
 
     peer.onconnectionstatechange = function () {
@@ -902,8 +1108,9 @@
     }
   }
 
-  async function startOutgoingCall() {
-    if (!currentUser || !requireAuth("start voice calls")) return;
+  async function startOutgoingCall(callType) {
+    callType = callType === "video" ? "video" : "audio";
+    if (!currentUser || !requireAuth(callType === "video" ? "start video calls" : "start voice calls")) return;
     const remoteId = directPeerId();
     if (!remoteId) return showToast("Open a one-to-one conversation first. Group voice calls are not enabled yet.");
     if (String(remoteId) === String(currentUser.id)) return;
@@ -930,7 +1137,10 @@
       role: "caller",
       remoteUserId: String(remoteId),
       inviteStatus: "preparing",
+      callType: callType,
+      cameraFacing: "user",
       localStream: null,
+      remoteStream: null,
       peer: null,
       signalChannel: null,
       inviteChannel: null,
@@ -947,10 +1157,10 @@
     };
     activeCall = call;
     updateCallButton();
-    setCallOverlay("outgoing", "Calling " + getUsername(remoteId), "Private one-to-one voice call", "Requesting microphone permission…");
+    setCallOverlay("outgoing", (callType === "video" ? "Video calling " : "Calling ") + getUsername(remoteId), callType === "video" ? "Private one-to-one video call" : "Private one-to-one voice call", callType === "video" ? "Requesting camera and microphone…" : "Requesting microphone permission…");
 
     try {
-      call.localStream = await getMicrophone();
+      call.localStream = await getCallMedia(callType === "video");
       if (activeCall !== call) {
         call.localStream.getTracks().forEach(function (track) { track.stop(); });
         return;
@@ -962,7 +1172,7 @@
         callee_id: String(remoteId),
         status: "preparing",
         expires_at: expiresAt
-      }).select("id,caller_id,callee_id,status,expires_at").single();
+      }).select("id,caller_id,callee_id,status,expires_at,call_type").single();
       if (inserted.error) throw inserted.error;
 
       await subscribeCallRow(call);
@@ -1019,7 +1229,7 @@
     try {
       // Keep the invitation ringing until microphone permission and call setup succeed.
       // A setup error must not be mistaken for an explicit user decline.
-      stream = await getMicrophone();
+      stream = await getCallMedia(invite.callType === "video");
       if (!incomingInvite || String(incomingInvite.id) !== String(invite.id) ||
           invite.expiresAt <= Date.now()) {
         stream.getTracks().forEach(track => track.stop());
@@ -1031,7 +1241,7 @@
         return;
       }
 
-      call = makeCallRecord("callee", { id: invite.id, status: "ringing" }, invite.callerId);
+      call = makeCallRecord("callee", { id: invite.id, status: "ringing", call_type: invite.callType }, invite.callerId);
       call.localStream = stream;
       stream = null;
       activeCall = call;
@@ -1061,7 +1271,8 @@
       stopRingtone();
       clearIncomingExpiryTimer();
       setCallOverlay("connecting", "Connecting to " + getUsername(call.remoteUserId),
-        "Private one-to-one voice call", "Preparing the secure audio connection…");
+        call.callType === "video" ? "Private one-to-one video call" : "Private one-to-one voice call",
+        call.callType === "video" ? "Preparing the video connection…" : "Preparing the secure audio connection…");
       startCallPolling(call);
       await insertSignal(call, "ready", {});
       call.connectTimer = setTimeout(function () {
@@ -1183,7 +1394,8 @@
 
   function bindUI() {
     ensureOverlay();
-    $("chatVoiceCallBtn").addEventListener("click", startOutgoingCall);
+    $("chatVoiceCallBtn")?.addEventListener("click", function () { startOutgoingCall("audio"); });
+    $("chatVideoCallBtn")?.addEventListener("click", function () { startOutgoingCall("video"); });
     $("gocatEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     $("gocatSettingsEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     updateCallAlertButton();
