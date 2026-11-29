@@ -18,6 +18,10 @@
   let discardOnStop = false;
   let starting = false;
   let isRecording = false;
+  let meterContext = null;
+  let meterAnalyser = null;
+  let meterTimer = null;
+  let microphoneInputDetected = false;
 
   function currentTarget() {
     const groupId = typeof currentChatConversationId === "undefined"
@@ -58,6 +62,48 @@
     button.disabled = !currentUser || !currentTarget() || !!attachButton?.disabled;
   }
 
+  function startMicrophoneMeter(stream) {
+    microphoneInputDetected = false;
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    try {
+      meterContext = new AudioContextConstructor();
+      meterAnalyser = meterContext.createAnalyser();
+      meterAnalyser.fftSize = 512;
+      const source = meterContext.createMediaStreamSource(stream);
+      source.connect(meterAnalyser);
+      const values = new Uint8Array(meterAnalyser.fftSize);
+      meterTimer = setInterval(() => {
+        if (!meterAnalyser) return;
+        meterAnalyser.getByteTimeDomainData(values);
+        let total = 0;
+        for (let i = 0; i < values.length; i++) {
+          const sample = (values[i] - 128) / 128;
+          total += sample * sample;
+        }
+        const level = Math.sqrt(total / values.length);
+        if (level > 0.012) microphoneInputDetected = true;
+        if ($("chatUploadStatus")) {
+          $("chatUploadStatus").textContent = level > 0.012
+            ? "Microphone input detected · Recording…"
+            : "Recording… speak toward your microphone.";
+        }
+      }, 300);
+    } catch (error) {
+      console.warn("GoCat microphone level monitor unavailable:", error);
+      stopMicrophoneMeter();
+    }
+  }
+
+  function stopMicrophoneMeter() {
+    if (meterTimer) clearInterval(meterTimer);
+    meterTimer = null;
+    meterAnalyser = null;
+    const context = meterContext;
+    meterContext = null;
+    if (context && context.state !== "closed") context.close().catch(() => {});
+  }
+
   function stopTracks() {
     if (mediaStream) {
       mediaStream.getTracks().forEach(track => {
@@ -90,6 +136,7 @@
 
   function cleanupRecordingUI() {
     clearTimers();
+    stopMicrophoneMeter();
     stopTracks();
     recorder = null;
     chunks = [];
@@ -107,6 +154,39 @@
     if (status) status.textContent = message;
   }
 
+  function bindAudioFeedback(audio) {
+    if (!audio || audio.dataset.gocatAudioBound === "true") return;
+    audio.dataset.gocatAudioBound = "true";
+    const wrap = audio.closest(".chat-audio-attachment");
+    const status = wrap?.querySelector("[data-chat-audio-status]");
+    const durationLabel = () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return "";
+      const seconds = Math.floor(audio.duration);
+      return String(Math.floor(seconds / 60)).padStart(2,"0") + ":" +
+        String(seconds % 60).padStart(2,"0");
+    };
+    const update = message => { if (status) status.textContent = message; };
+    audio.addEventListener("loadedmetadata", () => {
+      update("Voice message · " + (durationLabel() || "Ready to play"));
+    });
+    audio.addEventListener("canplay", () => update("Ready to play · " + (durationLabel() || "Audio loaded")));
+    audio.addEventListener("playing", () => update("Playing voice message…"));
+    audio.addEventListener("waiting", () => update("Buffering audio…"));
+    audio.addEventListener("ended", () => update("Finished · Play again anytime"));
+    audio.addEventListener("error", () => {
+      const code = audio.error?.code || 0;
+      update(code === 4
+        ? "This browser cannot decode this audio format. Download the voice message to play it in another player."
+        : code === 2
+          ? "Audio could not be downloaded. Check your connection and refresh this chat."
+          : "Audio playback failed. Try downloading the voice message.");
+      console.warn("GoCat voice audio playback error:", {
+        code, message: audio.error?.message || "Unknown media error",
+        source: audio.currentSrc
+      });
+    });
+  }
+
   function updatePlaybackRate() {
     const requested = Number(settings && settings.voiceMessagePlaybackRate);
     const rate = [1, 1.25, 1.5, 2].includes(requested) ? requested : 1;
@@ -114,6 +194,7 @@
       try {
         audio.playbackRate = rate;
         audio.defaultPlaybackRate = rate;
+        if (audio.dataset.gocatAudioPlayer === "true") bindAudioFeedback(audio);
       } catch (error) {
         console.warn("GoCat voice playback speed:", error);
       }
@@ -138,14 +219,19 @@
 
   function bestMimeType() {
     if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+    const probe = document.createElement("audio");
     const choices = [
       "audio/webm;codecs=opus",
-      "audio/ogg;codecs=opus",
       "audio/mp4",
+      "audio/ogg;codecs=opus",
       "audio/webm",
       "audio/ogg"
     ];
-    return choices.find(type => MediaRecorder.isTypeSupported(type)) || "";
+    return choices.find(type => {
+      if (!MediaRecorder.isTypeSupported(type)) return false;
+      const base = type.split(";")[0];
+      return !probe.canPlayType || probe.canPlayType(base) !== "";
+    }) || "";
   }
 
   function baseMimeType(value) {
@@ -268,6 +354,7 @@
         return;
       }
       mediaStream = stream;
+      startMicrophoneMeter(stream);
       const requestedMime = bestMimeType();
       let activeRecorder;
       try {
@@ -294,11 +381,18 @@
       });
       activeRecorder.addEventListener("stop", () => {
         const shouldDiscard = discardOnStop || recordingTarget !== currentTarget();
+        const hasMicrophoneInput = microphoneInputDetected;
         const parts = chunks.slice();
         const actualMime = activeRecorder.mimeType || requestedMime || parts[0]?.type || "";
         const blob = new Blob(parts, { type: actualMime });
         cleanupRecordingUI();
-        if (!shouldDiscard) attachVoiceFile(blob, actualMime, target);
+        if (!shouldDiscard) {
+          attachVoiceFile(blob, actualMime, target);
+          if (!hasMicrophoneInput) {
+            showStatus("No microphone sound was detected. Check your selected microphone and review the recording before sending.");
+            showToast("GoCat did not detect microphone sound. Check the mic before sending this voice note.");
+          }
+        }
       });
 
       activeRecorder.start(1000);
