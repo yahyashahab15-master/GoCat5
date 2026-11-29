@@ -2811,9 +2811,22 @@ async function generateVideoThumbnail(file, preferredTime = null) {
             : 0;
 
         if (targetTime > 0.03) {
-            const seeked = waitFor("seeked", 12000, () => Math.abs(video.currentTime - targetTime) < 0.04 && video.readyState >= 2);
-            video.currentTime = targetTime;
-            await seeked;
+            try {
+                const seeked = waitFor("seeked", 12000, () => Math.abs(video.currentTime - targetTime) < 0.04 && video.readyState >= 2);
+                video.currentTime = targetTime;
+                await seeked;
+            } catch (seekError) {
+                // Some containers can decode the opening frame but cannot seek
+                // reliably. Keep the opening frame instead of losing the poster.
+                console.warn("GoCat thumbnail seek skipped; using the first frame:", seekError?.message || seekError);
+                try {
+                    const firstFrame = waitFor("seeked", 6000, () => video.currentTime < 0.04 && video.readyState >= 2);
+                    video.currentTime = 0;
+                    await firstFrame;
+                } catch (firstFrameError) {
+                    console.warn("GoCat first-frame seek also skipped:", firstFrameError?.message || firstFrameError);
+                }
+            }
         }
 
         await waitFor("loadeddata", 12000, () => video.readyState >= 2);
@@ -2891,6 +2904,7 @@ listen("uploadForm", "submit", async function (event) {
     let uploadedPath = path;
     let uploadedThumbnailPath = null;
     let uploadedThumbnailProvider = "supabase";
+    let thumbnailGenerationError = "";
 
     try {
         const uploadResult = await uploadVideoFile(file, path, percent => {
@@ -2929,6 +2943,7 @@ listen("uploadForm", "submit", async function (event) {
                     : thumbnailAsset.path;
             }
         } catch (thumbnailError) {
+            thumbnailGenerationError = String(thumbnailError?.message || thumbnailError || "Thumbnail could not be generated.");
             console.warn("GoCat video thumbnail skipped:", thumbnailError);
         }
 
@@ -2960,7 +2975,10 @@ listen("uploadForm", "submit", async function (event) {
 
         hideModal("uploadModal");
         resetUploadForm();
-        showToast(mode === "short" ? "Reel published" : "Video published");
+        showToast((mode === "short" ? "Reel published" : "Video published") +
+            (thumbnailGenerationError
+                ? ". Thumbnail was not created — use Generate thumbnails on Home to retry."
+                : ""));
 
     } catch (error) {
         console.error("VIDEO UPLOAD ERROR:", error);
