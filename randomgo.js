@@ -1401,6 +1401,21 @@ async function toggleVideoLike(videoId) {
         if (result.error) throw result.error;
 
         video.likes = liked ? video.likes.filter(id => id !== me) : [...video.likes, me];
+
+        // Do not rebuild/re-rank the vertical feed after a Reel like. Updating
+        // just this Reel keeps its video and scroll position stable.
+        if (isReel(video)) {
+            const likedNow = !liked;
+            document.querySelectorAll("button[data-like-video]").forEach(button => {
+                if (String(button.dataset.likeVideo) !== String(videoId)) return;
+                button.classList.toggle("liked", likedNow);
+                button.setAttribute("aria-pressed", String(likedNow));
+                const count = button.closest(".reel-action-group")?.querySelector(".reel-count");
+                if (count) count.textContent = String(video.likes.length);
+            });
+            return;
+        }
+
         renderEverything();
 
     } catch (error) {
@@ -1751,20 +1766,31 @@ function renderReels() {
                     ${video.description ? `<p class="reel-caption">${esc(video.description)}</p>` : ""}
                 </div>
 
-                <div class="reel-actions">
-                    <button class="reel-action ${liked ? "liked" : ""}" data-like-video="${esc(video.id)}" aria-label="Like">${icon("heart")}</button>
-                    <span class="reel-count">${video.likes?.length || 0}</span>
-                    <button class="reel-action" data-comments-video="${esc(video.id)}" aria-label="Comments">${icon("message")}</button>
-                    <span class="reel-count">${video.comments?.length || 0}</span>
-                    <button class="reel-action" data-share-video="${esc(video.id)}" aria-label="Share">${icon("share")}</button>
+                <div class="reel-actions" aria-label="Reel actions">
+                    <div class="reel-action-group">
+                        <button class="reel-action ${liked ? "liked" : ""}" data-like-video="${esc(video.id)}" aria-label="Like" aria-pressed="${liked}">
+                            <span class="reel-action-icon">${icon("heart")}</span><span class="reel-action-label">Like</span>
+                        </button>
+                        <span class="reel-count">${video.likes?.length || 0}</span>
+                    </div>
+                    <div class="reel-action-group">
+                        <button class="reel-action" data-comments-video="${esc(video.id)}" aria-label="Comments">
+                            <span class="reel-action-icon">${icon("message")}</span><span class="reel-action-label">Comments</span>
+                        </button>
+                        <span class="reel-count">${video.comments?.length || 0}</span>
+                    </div>
+                    <div class="reel-action-group">
+                        <button class="reel-action" data-share-video="${esc(video.id)}" aria-label="Share">
+                            <span class="reel-action-icon">${icon("share")}</span><span class="reel-action-label">Share</span>
+                        </button>
+                    </div>
                     ${canManageContent(video.owner_id)
-                        ? `<button class="reel-action" data-edit-video="${esc(video.id)}" aria-label="Edit">${icon("settings")}</button>`
+                        ? `<div class="reel-action-group"><button class="reel-action" data-edit-video="${esc(video.id)}" aria-label="Edit"><span class="reel-action-icon">${icon("settings")}</span><span class="reel-action-label">Edit</span></button></div>`
                         : ""}
                     ${canManageContent(video.owner_id)
-                        ? `<button class="reel-action" data-delete-video="${esc(video.id)}" aria-label="Delete">${icon("trash")}</button>`
+                        ? `<div class="reel-action-group"><button class="reel-action" data-delete-video="${esc(video.id)}" aria-label="Delete"><span class="reel-action-icon">${icon("trash")}</span><span class="reel-action-label">Delete</span></button></div>`
                         : ""}
-                </div>
-            </article>`;
+                </div>          </article>`;
     }).join("");
 
     $("reelsLoadMoreWrap")?.classList.toggle("hidden", reelsVisible >= allReels.length);
