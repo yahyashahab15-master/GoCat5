@@ -77,7 +77,7 @@
       return "No camera or microphone was found on this device.";
     }
     if (error && error.name === "NotReadableError") {
-      return "Your microphone is being used by another app. Close that app and try again.";
+      return "Your camera or microphone is being used by another app. Close that app and try again.";
     }
     return error && error.message ? error.message : "The voice call could not be started.";
   }
@@ -402,7 +402,7 @@
         if (activeCall.connectTimer) clearTimeout(activeCall.connectTimer);
         activeCall.connectTimer = setTimeout(function () {
           if (activeCall && activeCall.id === row.id && !activeCall.connectedAt) {
-            endActiveCall("The audio connection timed out. Try again.", true, true);
+            endActiveCall(call.callType === "video" ? "The video connection timed out. Try again." : "The audio connection timed out. Try again.", true, true);
           }
         }, CONNECT_TIMEOUT_MS);
       }
@@ -418,27 +418,50 @@
     if (!buttons.length) return;
     const supported = "Notification" in window &&
       "serviceWorker" in navigator && "PushManager" in window;
-    const permissionGranted = supported && Notification.permission === "granted";
+    const permission = supported ? Notification.permission : "unsupported";
+    const permissionGranted = permission === "granted";
+    const permissionDenied = permission === "denied";
     const enabled = permissionGranted && callPushSubscriptionReady;
     const label = !supported
       ? "Alerts unavailable"
       : enabled
         ? "Call alerts on"
-        : permissionGranted
-          ? "Finish call alert setup"
-          : "Enable call alerts";
+        : permissionDenied
+          ? "Fix alert permission"
+          : permissionGranted
+            ? "Finish call alert setup"
+            : "Enable call alerts";
     buttons.forEach(button => {
-      button.disabled = !supported || Notification.permission === "denied";
+      // Keep this button clickable when the browser has blocked notifications,
+      // so GoCat can explain how to restore permission instead of trapping users.
+      button.disabled = !supported;
       button.innerHTML = (enabled
         ? '<span aria-hidden="true">✓</span>'
         : '<span aria-hidden="true">♧</span>') + '<span>' + label + '</span>';
       button.setAttribute("aria-pressed", String(enabled));
       button.title = enabled
-        ? "A background call subscription is saved for this account on this device"
-        : permissionGranted
-          ? "Finish saving this device's call-alert subscription to GoCat"
-          : "Allow GoCat notifications while the browser is in the background";
+        ? "Background call alerts are saved for this account on this device"
+        : permissionDenied
+          ? "Notifications are blocked by your browser. Click for steps to allow them again."
+          : permissionGranted
+            ? "Finish saving this device's call-alert subscription to GoCat"
+            : "Allow GoCat notifications while the browser is in the background";
     });
+
+    const help = $("gocatCallAlertHelp");
+    if (help) {
+      help.textContent = !supported
+        ? "This browser does not support background call alerts. Keep GoCat open to receive calls."
+        : !currentUser
+          ? "Sign in to save incoming call alerts to this account."
+          : enabled
+            ? "Call alerts are enabled on this browser/device. Enable them separately on each device you use."
+            : permissionDenied
+              ? "Your browser is blocking notifications for GoCat. Click the site controls icon beside the address bar, open Site settings, set Notifications to Allow, then return and tap this button again."
+              : permissionGranted
+                ? "Browser permission is already allowed. Tap the button to finish saving this device."
+                : "Tap Enable call alerts, then choose Allow in the browser notification prompt.";
+    }
   }
 
   async function refreshCallPushState() {
@@ -507,7 +530,7 @@
       return;
     }
     if (Notification.permission === "denied") {
-      showToast("Notifications are blocked for GoCat. Change the notification permission in your browser or site settings.");
+      showToast("Notifications are blocked. Click the site controls icon beside the address bar → Site settings → Notifications → Allow, then return to GoCat.");
       updateCallAlertButton();
       return;
     }
@@ -848,6 +871,13 @@
       throw new Error("Camera and microphone access are not supported in this browser.");
     }
     if (!window.isSecureContext) throw new Error("GoCat calls need a secure HTTPS connection.");
+    if (videoEnabled) {
+      const cameraPolicy = document.permissionsPolicy || document.featurePolicy;
+      if (cameraPolicy && typeof cameraPolicy.allowsFeature === "function" &&
+          !cameraPolicy.allowsFeature("camera")) {
+        throw new Error("Your browser is still blocking camera access for GoCat. Refresh the page and check the camera permission in site settings.");
+      }
+    }
     return navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       video: videoEnabled ? {
@@ -1091,13 +1121,13 @@
         await call.peer.setLocalDescription(answer);
         const local = call.peer.localDescription;
         await insertSignal(call, "answer", local.toJSON ? local.toJSON() : local);
-        setCallStatus("Connecting audio…");
+        setCallStatus(call.callType === "video" ? "Connecting video…" : "Connecting audio…");
         return;
       }
       if (row.signal_type === "answer" && call.role === "caller") {
         await call.peer.setRemoteDescription(data);
         await drainIceQueue(call);
-        setCallStatus("Connecting audio…");
+        setCallStatus(call.callType === "video" ? "Connecting video…" : "Connecting audio…");
         return;
       }
       if (row.signal_type === "ice") {
@@ -1279,7 +1309,7 @@
       await insertSignal(call, "ready", {});
       call.connectTimer = setTimeout(function () {
         if (activeCall === call && !call.connectedAt) {
-          endActiveCall("The audio connection timed out. Try again.", true, true);
+          endActiveCall(call.callType === "video" ? "The video connection timed out. Try again." : "The audio connection timed out. Try again.", true, true);
         }
       }, CONNECT_TIMEOUT_MS);
       setCallStatus("Waiting for the other person…");
