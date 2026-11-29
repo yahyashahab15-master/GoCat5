@@ -6,7 +6,7 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
-  const INVITE_TTL_MS = 35000;
+  const INVITE_TTL_MS = 60000;
   const CONNECT_TIMEOUT_MS = 25000;
   const INBOX_POLL_MS = 2500;
   const CALL_POLL_MS = 1600;
@@ -1151,6 +1151,15 @@
         pollIncomingInvites();
         if (incomingInvite) updateCallButton();
       }
+    });
+    window.addEventListener("focus", function () {
+      if (currentUser) {
+        if (inboxUserId !== String(currentUser.id) || !inboxChannel) connectVoiceInbox();
+        else pollIncomingInvites();
+      }
+    });
+    window.addEventListener("online", function () {
+      if (currentUser) connectVoiceInbox();
     });
 
     const title = $("chatTitle");
