@@ -304,21 +304,23 @@
   const CALL_PUSH_PUBLIC_KEY = "BKl4Upf2Huap7Z1LoprzNP8tkA0PoSSBl4QyG_tqK7H1t7BrpV1CdshvNhx4fVWcJhrH2uSu0T6dIB59VcSE";
 
   function updateCallAlertButton() {
-    const button = $("gocatEnableCallAlerts");
-    if (!button) return;
+    const buttons = [$("gocatEnableCallAlerts"), $("gocatSettingsEnableCallAlerts")].filter(Boolean);
+    if (!buttons.length) return;
     const supported = "Notification" in window &&
       "serviceWorker" in navigator && "PushManager" in window;
     const enabled = supported && Notification.permission === "granted";
-    button.disabled = !supported || Notification.permission === "denied";
-    button.innerHTML = enabled
-      ? '<span aria-hidden="true">✓</span><span>Call alerts on</span>'
-      : supported
-        ? '<span aria-hidden="true">♧</span><span>Enable call alerts</span>'
-        : '<span aria-hidden="true">♧</span><span>Alerts unavailable</span>';
-    button.setAttribute("aria-pressed", String(enabled));
-    button.title = enabled
-      ? "Background call alerts are enabled on this device"
-      : "Allow GoCat notifications while the browser is in the background";
+    buttons.forEach(button => {
+      button.disabled = !supported || Notification.permission === "denied";
+      button.innerHTML = enabled
+        ? '<span aria-hidden="true">✓</span><span>Call alerts on</span>'
+        : supported
+          ? '<span aria-hidden="true">♧</span><span>Enable call alerts</span>'
+          : '<span aria-hidden="true">♧</span><span>Alerts unavailable</span>';
+      button.setAttribute("aria-pressed", String(enabled));
+      button.title = enabled
+        ? "Background call alerts are enabled on this device"
+        : "Allow GoCat notifications while the browser is in the background";
+    });
   }
 
   function base64UrlToBytes(value) {
@@ -1142,6 +1144,7 @@
     ensureOverlay();
     $("chatVoiceCallBtn").addEventListener("click", startOutgoingCall);
     $("gocatEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
+    $("gocatSettingsEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     updateCallAlertButton();
     document.addEventListener("visibilitychange", function () {
     });
