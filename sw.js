@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "gocat-shell-v31";
+const CACHE_NAME = "gocat-shell-v32";
 const APP_SHELL = [
   "/",
   "/index.html",
