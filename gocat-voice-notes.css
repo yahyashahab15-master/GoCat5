@@ -57,3 +57,13 @@
 .gocat-voice-message{border-color:rgba(22,210,138,.25);background:rgba(22,210,138,.055)}
 .gocat-voice-message>strong{color:var(--text)}
 .gocat-voice-message audio{accent-color:#16d28a}
+
+.chat-audio-status { display:block; color:var(--muted2); font-size:11px; line-height:1.45; }
+.chat-audio-download {
+  display:inline-flex; align-items:center; justify-content:center; align-self:start;
+  min-height:30px; padding:0 10px; border:1px solid var(--border);
+  border-radius:9px; color:var(--muted); font-size:11px; font-weight:750;
+}
+.chat-audio-download:hover { border-color:var(--accent); color:var(--accent); }
+.chat-audio-attachment { min-width:0; width:min(100%,380px); }
+.chat-audio-attachment audio { width:100%; max-width:100%; min-height:44px; }
