@@ -28,16 +28,8 @@ window.addEventListener("beforeinstallprompt",function(event){
 });
 window.addEventListener("appinstalled",function(){button.hidden=true;installPrompt=null;});
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
-  // When an existing worker is replaced, reload once so the page itself also
-  // uses the freshly cached JavaScript instead of keeping old code in memory.
-  if(navigator.serviceWorker.controller){
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener("controllerchange",function(){
-      if(refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
-  }
+  // Let the new worker take control without forcing a second page load.
+  // The page already fetched its current scripts and styles from the network.
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})
       .then(function(registration){return registration.update();})
