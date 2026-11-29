@@ -43,6 +43,27 @@ module.exports = async function handler(req, res) {
     const user = await userResponse.json();
     if (!user || !user.id) return reply(res, 401, { error: "Could not verify your GoCat account." });
 
+    let callerName = "A GoCat creator";
+    try {
+      const profileResponse = await fetch(
+        SUPABASE_URL + "/rest/v1/users?id=eq." + encodeURIComponent(user.id) + "&select=username&limit=1",
+        {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: "Bearer " + match[1]
+          }
+        }
+      );
+      if (profileResponse.ok) {
+        const profiles = await profileResponse.json();
+        if (profiles && profiles[0] && profiles[0].username) {
+          callerName = String(profiles[0].username).slice(0, 40);
+        }
+      }
+    } catch (profileError) {
+      console.warn("GoCat push caller name lookup failed:", profileError);
+    }
+
     const subscriptionsResponse = await fetch(
       SUPABASE_URL + "/rest/v1/rpc/gocat_get_call_push_subscriptions",
       {
@@ -68,7 +89,7 @@ module.exports = async function handler(req, res) {
     webpush.setVapidDetails("https://gocat.vercel.app/", vapidPublic, vapidPrivate);
     const payload = JSON.stringify({
       title: "Incoming GoCat call",
-      body: "Someone is calling you on GoCat.",
+      body: callerName + " is calling you on GoCat.",
       icon: "/gocat-logo.svg",
       badge: "/gocat-logo.svg",
       tag: "gocat-call-" + callId,
