@@ -301,7 +301,7 @@
 
 
 
-  const CALL_PUSH_PUBLIC_KEY = "BKl4Upf2Huap7Z1LoprzNP8tkA0PoSSBl4QyG_tqK7H1t7BrpV1CdshvNhx4fVWcJhrH2uSu0T6dIB59VcSE";
+  const CALL_PUSH_PUBLIC_KEY = "BFVF3IzWo-Gy_mv8JqC2M_2Wm9Cboy2Ze-eutFrLM6BNlcOLFOZWaYRp36gHGMR1oNtwcvB7sZoCDN_YihCadOM";
 
   function updateCallAlertButton() {
     const buttons = [$("gocatEnableCallAlerts"), $("gocatSettingsEnableCallAlerts")].filter(Boolean);
@@ -488,7 +488,7 @@
     setCallOverlay("incoming", "Incoming voice call", getUsername(incomingInvite.callerId),
       "Accept to connect your microphone.");
     startRingtone();
-    notifyIncomingCall(incomingInvite);
+    // The in-app ring is shown here. Web Push is sent by the caller through /api/calls/push.
     incomingExpiryTimer = setTimeout(function () {
       if (incomingInvite && incomingInvite.id === String(row.id)) {
         incomingInvite = null;
@@ -1147,6 +1147,10 @@
     $("gocatSettingsEnableCallAlerts")?.addEventListener("click", enableCallNotifications);
     updateCallAlertButton();
     document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        pollIncomingInvites();
+        if (incomingInvite) updateCallButton();
+      }
     });
 
     const title = $("chatTitle");
