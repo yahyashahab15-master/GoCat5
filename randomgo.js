@@ -137,6 +137,8 @@ let followRequests = [];
 let pendingFollowTargets = new Set();
 let chatRealtimeChannel = null, commentRealtimeChannel = null, feedRealtimeChannel = null;
 let currentChatMessages = [], currentChatReactions = [], chatSignedUrls = new Map(), selectedChatAttachment = null, pendingExternalShare = null;
+let chatInboxPreviewUserId = null, chatInboxPreviewFetchedAt = 0, chatInboxPreviewPromise = null, chatInboxPreviewRefreshQueued = false;
+let chatInboxPreviewMap = new Map();
 let liveRefreshTimer = null, chatTypingTimer = null, feedRealtimeReady = false;
 let activePlaybackVideoId = null, liveRenderPending = false;
 let users = [], videos = [], posts = [], follows = [], followerOverrides = [], notifications = [], featuredCreators = [], weeklyCreatorLeaders = [];
@@ -3895,6 +3897,140 @@ async function uploadChatAttachment(file, path, onProgress) {
     }
 }
 
+function formatChatInboxTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const now = new Date();
+    if (date.toDateString() === now.toDateString()) {
+        return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+    if (date.getFullYear() === now.getFullYear()) {
+        return date.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+    return date.toLocaleDateString([], { month: "numeric", day: "numeric", year: "2-digit" });
+}
+
+function getChatInboxPreview(message) {
+    if (!message) return "Start a conversation";
+    const text = String(message.content ?? message.text ?? "").replace(/\\s+/g, " ").trim();
+    if (text) return text.length > 58 ? text.slice(0, 56).trimEnd() + "…" : text;
+    const name = String(message.attachment_name || "");
+    const mime = String(message.attachment_mime || "").toLowerCase();
+    if (/^gocat-voice-note-/i.test(name)) return "Voice message";
+    if (mime.startsWith("image/")) return "Photo";
+    if (mime.startsWith("video/")) return "Video";
+    if (mime.startsWith("audio/")) return "Audio message";
+    if (message.attachment_path || name) return name || "File attachment";
+    return "Message";
+}
+
+function paintChatInboxPreviews() {
+    const container = $("chatFriends");
+    if (!container || !currentUser) return;
+    const buttons = Array.from(container.querySelectorAll(".chat-friend"));
+    buttons.forEach(button => {
+        const peerId = String(button.dataset.chatUser || "");
+        const item = chatInboxPreviewMap.get(peerId);
+        const preview = button.querySelector("[data-chat-preview]");
+        const time = button.querySelector("[data-chat-time]");
+        const unread = button.querySelector("[data-chat-unread]");
+        const sentState = button.querySelector("[data-chat-sent-state]");
+        if (!item || !item.last) {
+            if (preview) preview.textContent = "Start a conversation";
+            if (time) time.textContent = "";
+            if (unread) unread.hidden = true;
+            if (sentState) sentState.hidden = true;
+            button.classList.remove("has-unread");
+            return;
+        }
+
+        const mine = String(item.last.sender_id) === String(currentUser.id);
+        if (preview) preview.textContent = (mine ? "You: " : "") + getChatInboxPreview(item.last);
+        if (time) time.textContent = formatChatInboxTime(item.last.created_at);
+        if (sentState) {
+            sentState.hidden = !mine;
+            sentState.textContent = item.last.is_read ? "✓✓" : "✓";
+            sentState.classList.toggle("seen", item.last.is_read === true);
+            sentState.setAttribute("aria-label", item.last.is_read ? "Seen" : "Sent");
+        }
+
+        const showUnread = item.unread > 0 && currentProfile?.send_read_receipts !== false;
+        button.classList.toggle("has-unread", showUnread);
+        if (unread) {
+            unread.hidden = !showUnread;
+            unread.textContent = item.unread > 99 ? "99+" : String(item.unread);
+            unread.setAttribute("aria-label", showUnread ? item.unread + " unread messages" : "");
+        }
+    });
+
+    buttons.sort((a, b) => {
+        const aItem = chatInboxPreviewMap.get(String(a.dataset.chatUser || ""));
+        const bItem = chatInboxPreviewMap.get(String(b.dataset.chatUser || ""));
+        const aTime = aItem?.last ? new Date(aItem.last.created_at).getTime() : 0;
+        const bTime = bItem?.last ? new Date(bItem.last.created_at).getTime() : 0;
+        return (Number.isFinite(bTime) ? bTime : 0) - (Number.isFinite(aTime) ? aTime : 0);
+    });
+    buttons.forEach(button => container.appendChild(button));
+}
+
+async function refreshChatInboxPreviews(force = false) {
+    if (!currentUser || !db) return;
+    const userId = String(currentUser.id);
+    if (chatInboxPreviewUserId !== userId) {
+        chatInboxPreviewUserId = userId;
+        chatInboxPreviewFetchedAt = 0;
+        chatInboxPreviewMap = new Map();
+    }
+    if (!force && Date.now() - chatInboxPreviewFetchedAt < 12000) {
+        paintChatInboxPreviews();
+        return;
+    }
+    if (chatInboxPreviewPromise) {
+        if (force) chatInboxPreviewRefreshQueued = true;
+        return chatInboxPreviewPromise;
+    }
+
+    chatInboxPreviewPromise = (async () => {
+        const result = await db.from("messages")
+            .select("*")
+            .or("sender_id.eq." + userId + ",recipient_id.eq." + userId)
+            .order("created_at", { ascending: false })
+            .limit(250);
+        if (result.error) {
+            console.warn("GoCat inbox previews could not load:", result.error.message);
+            return;
+        }
+        if (!currentUser || String(currentUser.id) !== userId) return;
+
+        const previews = new Map();
+        (result.data || []).forEach(message => {
+            const sender = String(message.sender_id || "");
+            const recipient = String(message.recipient_id || "");
+            const peerId = sender === userId ? recipient : sender;
+            if (!peerId || peerId === userId) return;
+            if (!previews.has(peerId)) previews.set(peerId, { last: message, unread: 0 });
+            const entry = previews.get(peerId);
+            if (recipient === userId && message.is_read !== true) entry.unread += 1;
+        });
+        chatInboxPreviewMap = previews;
+        chatInboxPreviewFetchedAt = Date.now();
+        paintChatInboxPreviews();
+    })();
+
+    try {
+        await chatInboxPreviewPromise;
+    } finally {
+        chatInboxPreviewPromise = null;
+        if (chatInboxPreviewRefreshQueued) {
+            chatInboxPreviewRefreshQueued = false;
+            refreshChatInboxPreviews(true);
+        }
+    }
+}
+
 function renderChatFriends() {
     const container = $("chatFriends");
     if (!container) return;
@@ -3929,8 +4065,15 @@ function renderChatFriends() {
                         : esc(initial(user.username))}
                 </span>
                 <span class="chat-friend-copy">
-                    <strong>${esc(user.username)}</strong>
-                    <small>Messages allowed by their privacy settings</small>
+                    <span class="chat-friend-line">
+                        <strong>${esc(user.username)}</strong>
+                        <time class="chat-friend-time" data-chat-time></time>
+                    </span>
+                    <span class="chat-friend-preview-line">
+                        <small class="chat-friend-preview" data-chat-preview>Start a conversation</small>
+                        <span class="chat-friend-sent-state" data-chat-sent-state hidden></span>
+                        <span class="chat-friend-unread" data-chat-unread hidden></span>
+                    </span>
                 </span>
                 <span class="chat-friend-arrow" aria-hidden="true">›</span>
             </button>`).join("")
@@ -3940,6 +4083,8 @@ function renderChatFriends() {
                 <strong>No conversations found</strong>
                 <p>People can message you according to your privacy settings.</p>
             </div>`;
+    paintChatInboxPreviews();
+    refreshChatInboxPreviews();
 }
 
 async function openChat(userId) {
@@ -4123,7 +4268,26 @@ async function loadMessages() {
         }
     }
 
+    let previousChatDay = "";
     container.innerHTML = messages.length ? messages.map(message => {
+        const sentAt = new Date(message.created_at);
+        const dayKey = Number.isNaN(sentAt.getTime()) ? "unknown" : sentAt.toDateString();
+        let dayDivider = "";
+        if (dayKey !== previousChatDay) {
+            let dayLabel = "Earlier";
+            if (!Number.isNaN(sentAt.getTime())) {
+                const today = new Date();
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                dayLabel = sentAt.toDateString() === today.toDateString()
+                    ? "Today"
+                    : (sentAt.toDateString() === yesterday.toDateString()
+                        ? "Yesterday"
+                        : sentAt.toLocaleDateString([], { month: "long", day: "numeric", year: sentAt.getFullYear() === today.getFullYear() ? undefined : "numeric" }));
+            }
+            dayDivider = '<div class="chat-day-divider"><span>' + esc(dayLabel) + '</span></div>';
+            previousChatDay = dayKey;
+        }
         const mine = String(message.sender_id) === String(currentUser.id);
         const body = esc(message.content ?? message.text ?? "").replace(/\n/g, "<br>");
         const file = chatAttachmentMarkup(message, chatSignedUrls.get(message.attachment_path));
@@ -4133,11 +4297,11 @@ async function loadMessages() {
         const copyButton = body
             ? '<button type="button" class="chat-bubble-share" data-chat-copy-message="' + esc(message.id) + '" title="Copy message text">Copy</button>'
             : "";
-        return '<article class="chat-bubble ' + (mine ? "mine" : "") + '" data-chat-message-search="' + searchable + '">' +
+        return dayDivider + '<article class="chat-bubble ' + (mine ? "mine" : "") + '" data-chat-message-search="' + searchable + '">' +
             (body ? '<div class="chat-message-body">' + body + '</div>' : "") +
             file +
             chatMessageReactionMarkup(message.id) +
-            '<div class="chat-bubble-footer"><time>' + formatDate(message.created_at) + " " +
+            '<div class="chat-bubble-footer"><time>' + (Number.isNaN(sentAt.getTime()) ? "" : sentAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + " " +
             (mine ? (message.is_read ? "· Seen" : "· Sent") : "") + '</time>' + copyButton + shareButton + '</div></article>';
     }).join("") : '<div class="chat-empty-state"><span class="chat-empty-icon">✦</span>' +
         '<strong>Start the conversation</strong><p>Send a message, photo, video, audio clip or document. Only you and this creator can see this chat.</p></div>';
@@ -4155,6 +4319,7 @@ async function loadMessages() {
         }).in("id", unread).eq("recipient_id", currentUser.id);
         if (readResult.error) console.warn("Read receipts:", readResult.error.message);
     }
+    refreshChatInboxPreviews(true);
 }
 
 async function toggleChatMessageReaction(messageId, emoji) {
