@@ -129,7 +129,15 @@ self.addEventListener("push", event => {
       renotify: true,
       requireInteraction: true,
       vibrate: [250, 120, 250],
-      data: { callId: payload.callId || "", url: payload.url || "/" }
+      actions: [
+        { action: "open", title: "Open GoCat" },
+        { action: "dismiss", title: "Dismiss" }
+      ],
+      data: {
+        callId: payload.callId || "",
+        callType: payload.callType || "voice",
+        url: payload.url || "/"
+      }
     });
   })());
 });
@@ -137,6 +145,7 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   const data = event.notification && event.notification.data || {};
   event.notification.close();
+  if (event.action === "dismiss") return;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const existing = windows.find(client => {
@@ -145,7 +154,11 @@ self.addEventListener("notificationclick", event => {
     });
     if (existing) {
       await existing.focus();
-      existing.postMessage({ type: "GOCAT_OPEN_INCOMING_CALL", callId: data.callId || "" });
+      existing.postMessage({
+        type: "GOCAT_OPEN_INCOMING_CALL",
+        callId: data.callId || "",
+        callType: data.callType || "voice"
+      });
       return;
     }
     await self.clients.openWindow("/");
