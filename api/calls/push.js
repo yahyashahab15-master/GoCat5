@@ -78,25 +78,29 @@ module.exports = async function handler(req, res) {
     );
     if (!subscriptionsResponse.ok) {
       console.error("GoCat push subscription lookup failed:", subscriptionsResponse.status);
-      return reply(res, 202, { sent: 0 });
+      return reply(res, 502, { error: "GoCat could not look up the recipient's registered call-alert devices." });
     }
 
     const subscriptions = await subscriptionsResponse.json();
     if (!Array.isArray(subscriptions) || subscriptions.length === 0) {
-      return reply(res, 202, { sent: 0 });
+      return reply(res, 202, { registered: 0, sent: 0, failed: 0, expired: 0 });
     }
 
+    const callType = req.body && req.body.callType === "video" ? "video" : "voice";
     webpush.setVapidDetails("https://gocat.vercel.app/", vapidPublic, vapidPrivate);
     const payload = JSON.stringify({
-      title: "Incoming GoCat call",
-      body: callerName + " is calling you on GoCat.",
+      title: callerName + " is calling you",
+      body: "Incoming " + callType + " call on GoCat. Tap to open and answer.",
       icon: "/gocat-logo.svg",
       badge: "/gocat-logo.svg",
       tag: "gocat-call-" + callId,
       callId,
+      callType,
       url: "/"
     });
 
+    // Each browser/device has its own subscription. Send to every subscription
+    // registered for the recipient account, not just the first phone or laptop.
     const results = await Promise.allSettled(subscriptions.map(subscription =>
       webpush.sendNotification({
         endpoint: subscription.endpoint,
@@ -104,16 +108,18 @@ module.exports = async function handler(req, res) {
           p256dh: subscription.p256dh,
           auth: subscription.auth
         }
-      }, payload, { TTL: 35, urgency: "high" })
+      }, payload, { TTL: 60, urgency: "high" })
     ));
 
     const sent = results.filter(result => result.status === "fulfilled").length;
+    const failed = results.length - sent;
     const expired = results.filter(result =>
       result.status === "rejected" &&
       result.reason &&
       [404, 410].includes(Number(result.reason.statusCode))
     ).length;
-    return reply(res, 202, { sent, expired });
+    if (failed) console.warn("GoCat call alert delivery:", { registered: subscriptions.length, sent, failed, expired });
+    return reply(res, 202, { registered: subscriptions.length, sent, failed, expired });
   } catch (error) {
     console.error("GoCat push handler failed:", error);
     return reply(res, 500, { error: "The call alert could not be delivered." });
