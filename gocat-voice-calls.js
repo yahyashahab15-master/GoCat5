@@ -33,6 +33,7 @@
   let ringtoneContext = null;
   let acceptingInviteId = "";
   let callPushSubscriptionReady = false;
+  let callPushDeviceCount = 0;
   let callPushStateVersion = 0;
 
   function uuid() {
@@ -416,14 +417,24 @@
   function updateCallAlertButton() {
     const buttons = [$("gocatEnableCallAlerts"), $("gocatSettingsEnableCallAlerts")].filter(Boolean);
     if (!buttons.length) return;
+    const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = !!navigator.standalone ||
+      !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    const iosNeedsHomeScreen = isIOSDevice && !isStandalone;
     const supported = "Notification" in window &&
       "serviceWorker" in navigator && "PushManager" in window;
     const permission = supported ? Notification.permission : "unsupported";
     const permissionGranted = permission === "granted";
     const permissionDenied = permission === "denied";
     const enabled = permissionGranted && callPushSubscriptionReady;
+    const deviceSummary = callPushDeviceCount === 0
+      ? "No devices are registered for background call alerts on this account yet."
+      : callPushDeviceCount + (callPushDeviceCount === 1
+        ? " device is registered for background call alerts on this account."
+        : " devices are registered for background call alerts on this account.");
     const label = !supported
-      ? "Alerts unavailable"
+      ? (iosNeedsHomeScreen ? "Add GoCat to Home Screen" : "Alerts unavailable")
       : enabled
         ? "Call alerts on"
         : permissionDenied
@@ -432,8 +443,8 @@
             ? "Finish call alert setup"
             : "Enable call alerts";
     buttons.forEach(button => {
-      // Keep this button clickable when the browser has blocked notifications,
-      // so GoCat can explain how to restore permission instead of trapping users.
+      // Keep this button clickable when browser permission is blocked, so users
+      // can see how to restore it without getting trapped by a disabled control.
       button.disabled = !supported;
       button.innerHTML = (enabled
         ? '<span aria-hidden="true">✓</span>'
@@ -450,39 +461,81 @@
 
     const help = $("gocatCallAlertHelp");
     if (help) {
-      help.textContent = !supported
-        ? "This browser does not support background call alerts. Keep GoCat open to receive calls."
-        : !currentUser
-          ? "Sign in to save incoming call alerts to this account."
-          : enabled
-            ? "Call alerts are enabled on this browser/device. Enable them separately on each device you use."
-            : permissionDenied
-              ? "Your browser is blocking notifications for GoCat. Click the site controls icon beside the address bar, open Site settings, set Notifications to Allow, then return and tap this button again."
-              : permissionGranted
-                ? "Browser permission is already allowed. Tap the button to finish saving this device."
-                : "Tap Enable call alerts, then choose Allow in the browser notification prompt.";
+      help.textContent = iosNeedsHomeScreen
+        ? "On iPhone/iPad, open GoCat in Safari, tap Share, choose Add to Home Screen, then open the GoCat icon. Sign in there and enable call alerts. " + deviceSummary
+        : !supported
+          ? "This browser does not support background call alerts. Keep GoCat open to receive calls. " + deviceSummary
+          : !currentUser
+            ? "Sign in to save incoming call alerts to this account."
+            : enabled
+              ? "This device is enabled. " + deviceSummary + " Alerts must be enabled separately on every phone, tablet and computer."
+              : permissionDenied
+                ? "Your browser is blocking notifications for GoCat. Click the site controls icon beside the address bar, open Site settings, set Notifications to Allow, then return and tap this button again. " + deviceSummary
+                : permissionGranted
+                  ? "Notifications are allowed, but this device still needs to be linked. Tap the button to finish setup. " + deviceSummary
+                  : "Tap Enable call alerts, then choose Allow in the browser prompt. Repeat on each device you want to ring. " + deviceSummary;
     }
   }
 
   async function refreshCallPushState() {
     const version = ++callPushStateVersion;
     callPushSubscriptionReady = false;
+    callPushDeviceCount = 0;
     updateCallAlertButton();
-    if (!currentUser || !db || !("Notification" in window) ||
-        Notification.permission !== "granted" || !navigator.serviceWorker ||
-        !("PushManager" in window)) return;
+    if (!currentUser || !db) return;
+
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) return;
-      const saved = await db.from("gocat_push_subscriptions")
-        .select("id")
-        .eq("user_id", String(currentUser.id))
-        .eq("endpoint", subscription.endpoint)
-        .maybeSingle();
+      // Count all browsers/devices registered to this GoCat account.
+      const countResult = await db.from("gocat_push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", String(currentUser.id));
       if (version !== callPushStateVersion) return;
-      callPushSubscriptionReady = !saved.error && !!saved.data;
-      if (saved.error) console.warn("GoCat saved call-alert status:", saved.error.message);
+      if (!countResult.error) callPushDeviceCount = Number(countResult.count || 0);
+      else console.warn("GoCat call-alert device count:", countResult.error.message);
+
+      if (!("Notification" in window) || Notification.permission !== "granted" ||
+          !navigator.serviceWorker || !("PushManager" in window)) {
+        updateCallAlertButton();
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      // Notification permission belongs to this browser. If it was already
+      // granted and its local subscription exists, automatically link it to
+      // whichever GoCat account is currently signed in on this device.
+      if (!subscription) {
+        try {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: base64UrlToBytes(CALL_PUSH_PUBLIC_KEY)
+          });
+        } catch (subscribeError) {
+          console.warn("GoCat could not restore this device's push subscription automatically:", subscribeError);
+        }
+      }
+
+      if (subscription) {
+        const keys = subscription.toJSON().keys || {};
+        if (!keys.p256dh || !keys.auth) throw new Error("The browser did not return secure notification keys.");
+        const saved = await db.from("gocat_push_subscriptions").upsert({
+          user_id: String(currentUser.id),
+          endpoint: subscription.endpoint,
+          p256dh: keys.p256dh,
+          auth: keys.auth,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id,endpoint" });
+        if (saved.error) throw saved.error;
+        if (version !== callPushStateVersion) return;
+        callPushSubscriptionReady = true;
+
+        const refreshedCount = await db.from("gocat_push_subscriptions")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", String(currentUser.id));
+        if (version !== callPushStateVersion) return;
+        if (!refreshedCount.error) callPushDeviceCount = Number(refreshedCount.count || 0);
+      }
     } catch (error) {
       if (version === callPushStateVersion) callPushSubscriptionReady = false;
       console.warn("GoCat call-alert status check:", error);
@@ -568,17 +621,15 @@
       }, { onConflict: "user_id,endpoint" });
       if (saved.error) throw saved.error;
 
-      callPushStateVersion++;
-      callPushSubscriptionReady = true;
-      updateCallAlertButton();
-      showToast("Background call alerts are enabled on this device.");
+      await refreshCallPushState();
+      showToast("Background call alerts are enabled on this device. Other devices must be enabled separately.");
     } catch (error) {
       console.warn("GoCat web push setup:", error);
       showToast("Could not enable background call alerts: " + (error.message || error));
     }
   }
 
-  async function notifyCallRecipient(inviteId) {
+  async function notifyCallRecipient(inviteId, callType) {
     if (!db || !currentUser || !inviteId) return;
     try {
       const session = await db.auth.getSession();
@@ -592,15 +643,22 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + accessToken
         },
-        body: JSON.stringify({ callId: inviteId })
+        body: JSON.stringify({ callId: inviteId, callType: callType === "video" ? "video" : "voice" })
       });
-      if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
-        throw new Error(result.error || "The background call alert could not be sent.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "The background call alert could not be sent.");
+
+      if (Number(result.registered || 0) === 0) {
+        showToast("No background call-alert device is registered for that account. It can still ring while GoCat is open.");
+      } else if (Number(result.sent || 0) === 0) {
+        showToast("The background alert could not reach a device. The in-app call is still ringing.");
+      } else if (Number(result.sent) < Number(result.registered)) {
+        showToast("Call alerts sent to " + result.sent + " of " + result.registered + " registered devices.");
       }
     } catch (error) {
-      // The in-app Realtime/polling inbox remains the fallback if push is disabled.
+      // Realtime remains the fallback while both people have GoCat open.
       console.warn("GoCat background call alert:", error.message || error);
+      showToast("Background call alerts could not be sent. The in-app call is still ringing.");
     }
   }
 
@@ -1224,10 +1282,10 @@
         throw new Error("The invitation could not be sent. Reopen the conversation and try calling again.");
       }
       call.inviteStatus = "ringing";
-      notifyCallRecipient(call.id);
+      notifyCallRecipient(call.id, call.callType);
       call.ringTimer = setTimeout(function () {
         if (activeCall === call && call.inviteStatus === "ringing") {
-          endActiveCall("No answer. The invitation expired.", true, true);
+          endActiveCall("No answer. The person may be offline, busy, or unable to answer.", true, true);
         }
       }, INVITE_TTL_MS);
       setCallStatus("Ringing " + getUsername(remoteId) + "…");
@@ -1471,6 +1529,15 @@
         });
       }
     });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", function (event) {
+        if (event.data?.type === "GOCAT_OPEN_INCOMING_CALL" && currentUser) {
+          pollIncomingInvites();
+          window.setTimeout(pollIncomingInvites, 650);
+        }
+      });
+    }
 
     if (db && db.auth && typeof db.auth.onAuthStateChange === "function") {
       db.auth.onAuthStateChange(function (event) {
