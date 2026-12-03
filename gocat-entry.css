@@ -394,3 +394,23 @@
 #authScreen .auth-login-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
 #authScreen .auth-recovery-note { margin: -7px 0 4px; color: var(--muted2); font-size: 11px; line-height: 1.55; }
 .gocat-installed-app #authScreen .auth-recovery-note { color: #879e90; }
+
+@media (max-width: 680px) {
+  .gocat-entry-nav { gap: 8px; }
+  .gocat-entry-actions { gap: 8px; }
+  .gocat-entry-actions .gocat-entry-primary,
+  .gocat-entry-actions .gocat-entry-secondary {
+    min-height: 38px;
+    padding: 0 9px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .gocat-entry-brand { gap: 7px; }
+  .gocat-entry-brand strong { font-size: 17px; }
+  .gocat-entry-nav { width: calc(100% - 26px); }
+  .gocat-entry-actions { gap: 6px; }
+  .gocat-entry-actions .gocat-entry-primary,
+  .gocat-entry-actions .gocat-entry-secondary { padding: 0 7px; font-size: 9px; }
+}
