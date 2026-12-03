@@ -1,8 +1,12 @@
 "use strict";
-const CACHE_NAME = "gocat-shell-v35";
+const CACHE_NAME = "gocat-shell-v36";
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/app.html",
+  "/gocat-landing.css",
+  "/gocat-landing.js",
+  "/gocat-installed-auth.css",
   "/manifest.webmanifest",
   "/gocat-logo.svg",
   "/random%20go.css",
@@ -96,10 +100,10 @@ async function receiveSharedContent(request) {
     };
 
     await saveIncomingShare(record);
-    return Response.redirect(new URL("/?gocatShareInbox=1", self.location.origin), 303);
+    return Response.redirect(new URL("/app.html?gocatShareInbox=1", self.location.origin), 303);
   } catch (error) {
     console.error("GoCat share target could not save incoming content:", error);
-    return Response.redirect(new URL("/?gocatShareInboxError=1", self.location.origin), 303);
+    return Response.redirect(new URL("/app.html?gocatShareInboxError=1", self.location.origin), 303);
   }
 }
 
