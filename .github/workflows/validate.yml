@@ -32,6 +32,7 @@ jobs:
           node --check gocat-enhancements.js
           node --check gocat-commercial-polish.js
           node --check gocat-pwa.js
+          node --check gocat-entry.js
           node --check sw.js
       - name: Validate Vercel and PWA JSON files
         run: |
