@@ -1,6 +1,6 @@
 # GoCat project map
 
-Last reviewed: 2026-11-28  
+Last reviewed: 2026-12-03  
 Repository: `yahyashahab15-master/GoCat5`  
 Production project: `gocat`  
 Production domain: https://gocat.vercel.app  
@@ -11,7 +11,8 @@ This document is a working architecture map for future GoCat changes. It is base
 ## 1. Application shape
 
 - GoCat is a static, browser-based single-page social/video application built with vanilla HTML, CSS and JavaScript (not React).
-- `index.html` defines the app shell, guest-first sign-in/register dialog, sidebar/topbar, page sections, chat layout, creator tools, upload dialogs, privacy/settings panels, story composer/viewer, and call/voice-note controls.
+- `index.html` is the public GoCat install/preview landing page. It showcases the product and offers install and browser-preview actions.
+- `app.html` contains the existing single-page social/video app, including the sign-in/register dialog, sidebar/topbar, page sections, chat layout, creator tools, upload dialogs, privacy/settings panels, story composer/viewer, and call/voice-note controls.
 - Supabase JS v2 is loaded from jsDelivr. Supabase is used for Auth, Postgres/REST, Realtime and Storage.
 - Vercel hosts the site and serverless endpoints. `package.json` currently declares `@vercel/blob`.
 - The Supabase browser configuration uses a publishable key; never put a Supabase service-role key or Vercel Blob write token in browser code.
@@ -19,12 +20,12 @@ This document is a working architecture map for future GoCat changes. It is base
 
 ## 2. Main pages
 
-The page sections in `index.html` are:
+The page sections in `app.html` are:
 - `home`, `reels`, `explore`, `following`, `history`
 - `posts`, `communities`, `chats`, `notifications`
 - `studio`, `profile`, `admin`, `settings`
 
-The interface is guest-first for browsing; authenticated actions use the sign-in modal and `requireAuth()`.
+The public landing page is available without an account. `/app.html` allows guest browsing in a normal browser; an installed standalone GoCat app requires sign-in or account creation before guest content is opened. Authenticated actions continue to use `requireAuth()`.
 
 ## 3. Browser scripts and responsibilities
 
@@ -46,6 +47,7 @@ Scripts are loaded from `index.html` in this order (after Supabase JS):
 | `gocat-voice-notes.js` | Browser microphone recording, audio attachment upload and playback |
 | `gocat-voice-calls.js` | One-to-one WebRTC calls, invitation/signal rows, ringtone, call overlay and polling fallback |
 | `gocat-pwa.js` | PWA install prompt, online/offline notice and service-worker update registration |
+| `gocat-landing.js` | Landing-page install prompt, installation guidance and responsive navigation |
 
 ## 4. Styling layers
 
@@ -57,6 +59,8 @@ Scripts are loaded from `index.html` in this order (after Supabase JS):
 - `gocat-upgrades.css`: install/offline PWA UI.
 - `gocat-mobile-polish.css`: mobile layout overrides.
 - `gocat-commercial-polish.css`: loader, hero, editor and visual polish.
+- `gocat-installed-auth.css`: full-screen standalone-app sign-in/register experience.
+- `gocat-landing.css`: public install and product-preview landing page.
 - `gocat-creator-launchpad.css`, `gocat-batch-upload.css`, `gocat-thumbnail-repair.css`: creator/upload tools.
 - `gocat-advanced.css`, `gocat-communities.css`, `gocat-stories.css`, `gocat-group-chat.css`, `gocat-voice-notes.css`, `gocat-voice-calls.css`: feature-specific styles.
 
@@ -130,8 +134,8 @@ This allows microphone access on GoCat's own origin while keeping camera and geo
 
 ## 8. PWA and deploy notes
 
-- `manifest.webmanifest` configures GoCat as an installable standalone app and declares a Web Share Target.
-- `sw.js` currently uses cache shell `gocat-shell-v26`, includes the app's local scripts/styles and handles share-target posts in IndexedDB.
+- `manifest.webmanifest` configures GoCat as an installable standalone app, launches `/app.html`, and declares a Web Share Target.
+- `sw.js` caches the landing page and `/app.html`, and handles share-target posts in IndexedDB. Its cache version is bumped when the shell changes.
 - `gocat-pwa.js` registers the service worker with `updateViaCache: "none"`, requests an update after load and reloads once when a new worker takes control.
 - `vercel.json` applies security headers, disables camera/geolocation, permits same-origin microphone, sets no-cache for `sw.js`, and rewrites video/post share URLs to `/api/share`.
 - `api/blob-upload.js` is the Blob upload-token endpoint; `api/share.js` generates crawler-friendly video/post previews and redirects to the app.
