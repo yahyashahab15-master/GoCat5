@@ -465,7 +465,17 @@ applySettings();
 
 /* ---------- 06 AUTHENTICATION ---------- */
 
-const GOCAT_AUTH_REDIRECT_URL = "https://gocat.vercel.app/";
+function isGoCatInstalledExperience() {
+    try {
+        return document.documentElement.classList.contains("gocat-installed-app") ||
+            (!!window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+            window.navigator.standalone === true;
+    } catch (_) {
+        return false;
+    }
+}
+
+const GOCAT_AUTH_REDIRECT_URL = "https://gocat.vercel.app/app.html";
 
 function isValidGoCatDateOfBirth(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
@@ -528,6 +538,7 @@ function openPasswordResetScreen() {
 }
 
 function closeAuthModal() {
+    if (isGoCatInstalledExperience() && !currentUser) return;
     $("authScreen")?.classList.add("hidden");
     showAuthMessage("");
 }
@@ -613,6 +624,10 @@ listen("forgotPasswordBtn", "click", async function () {
     }
 });
 
+listen("forgotEmailBtn", "click", function () {
+    showAuthMessage("For account privacy, GoCat cannot reveal the email address attached to a username. Check the inboxes you use for a GoCat confirmation or sign-in email. If you no longer control that inbox, recover it with your email provider first.");
+});
+
 listen("resendSignupEmailBtn", "click", async function () {
     if (!pendingVerificationEmail || !db) return showAuthMessage("Create an account first, then request a confirmation email.");
     const button = this;
@@ -632,21 +647,24 @@ listen("resendSignupEmailBtn", "click", async function () {
 });
 
 listen("googleLoginBtn", "click", async function () {
-    if (!db) return showAuthMessage("Supabase did not load. Refresh GoCat and try again.");
+    if (!db) return showAuthMessage("GoCat could not connect to its sign-in service. Refresh and try again.");
     const button = this;
     button.disabled = true;
-    button.textContent = "Connecting to Google...";
+    button.setAttribute("aria-busy", "true");
     try {
         const { error } = await db.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo: GOCAT_AUTH_REDIRECT_URL }
+            options: {
+                redirectTo: GOCAT_AUTH_REDIRECT_URL,
+                queryParams: { prompt: "select_account" }
+            }
         });
         if (error) throw error;
     } catch (error) {
         console.error("Google sign-in:", error);
-        showAuthMessage("Google sign-in is not configured yet: " + (error.message || "Check Supabase Auth provider settings."));
+        showAuthMessage("Google sign-in could not start. Confirm that Google is enabled in Supabase Auth and that https://gocat.vercel.app/app.html is in the redirect allow list. " + (error.message || ""));
         button.disabled = false;
-        button.textContent = "Continue with Google";
+        button.removeAttribute("aria-busy");
     }
 });
 
@@ -1114,9 +1132,15 @@ async function startGoCat() {
     } catch (error) {
         console.error("GoCat startup:", error);
         if (supabaseServiceRestricted) {
-            // Keep the public shell usable while Supabase is restricted. The
-            // stored browser session is not deleted; sign-in can resume on recovery.
-            await startGuestGoCat();
+            // Keep an installed app on its account-first screen. In a normal
+            // browser, preserve the public guest preview while Supabase recovers.
+            if (isGoCatInstalledExperience()) {
+                updateUserInterface();
+                openApp();
+                openLoginScreen("GoCat sign-in is temporarily unavailable. Please try again when the account service is back online.");
+            } else {
+                await startGuestGoCat();
+            }
             renderSupabaseRestrictionBanner();
             return;
         }
@@ -1132,6 +1156,13 @@ async function startGuestGoCat() {
     currentChatUserId = null;
     isGoCatAdmin = false;
     notifications = [];
+
+    if (isGoCatInstalledExperience()) {
+        updateUserInterface();
+        openApp();
+        openLoginScreen("Sign in or create a GoCat account to continue in the installed app.");
+        return;
+    }
 
     try {
         await loadAllData();
@@ -5644,6 +5675,11 @@ async function initializeGoCat() {
         if (session?.user) {
             currentUser = session.user;
             await withTimeout(startGoCat(), 25000, "Loading timed out. Check your Supabase permissions.");
+        } else if (isGoCatInstalledExperience()) {
+            updateUserInterface();
+            openApp();
+            openRegisterScreen();
+            showAuthMessage("Create your GoCat account or log in to continue.", true);
         } else {
             await startGuestGoCat();
         }
@@ -5651,12 +5687,22 @@ async function initializeGoCat() {
     } catch (error) {
         console.error("GOCAT STARTUP ERROR:", error);
         if (supabaseServiceRestricted) {
-            await startGuestGoCat();
+            if (isGoCatInstalledExperience()) {
+                updateUserInterface();
+                openApp();
+                openLoginScreen("GoCat sign-in is temporarily unavailable. Please try again when the account service is back online.");
+            } else {
+                await startGuestGoCat();
+            }
             renderSupabaseRestrictionBanner();
+        } else if (isGoCatInstalledExperience()) {
+            updateUserInterface();
+            openApp();
+            openLoginScreen("GoCat could not verify your account. Check your connection and try again. " + (error.message || error));
         } else {
             updateUserInterface();
             openApp();
-            // The Supabase SDK or session request may fail; still show the Home shell.
+            // The Supabase SDK or session request may fail; still show the Home shell in the browser preview.
             try {
                 openPage("home");
             } catch (pageError) {
