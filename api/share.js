@@ -69,7 +69,7 @@ module.exports = async function sharePage(req, res) {
     const mediaExtension = String(item.storage_path || "").split("?")[0].toLowerCase();
     const mediaMimeType = /\.(webm|ogv)$/.test(mediaExtension) ? "video/webm" : "video/mp4";
     const canonical = SITE_URL + "/share/" + type + "/" + encodeURIComponent(id);
-    const appUrl = SITE_URL + "/?" + (isPost ? "post=" : "video=") + encodeURIComponent(id);
+    const appUrl = SITE_URL + "/app.html?" + (isPost ? "post=" : "video=") + encodeURIComponent(id);
     const ogType = isPost ? "article" : "video.other";
 
     const html = `<!doctype html>
