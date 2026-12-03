@@ -1,9 +1,9 @@
 {
-  "id": "/",
+  "id": "/app.html",
   "name": "GoCat — Discover, Create & Connect",
   "short_name": "GoCat",
   "description": "Discover videos, explore creators, watch Reels and share with the GoCat community.",
-  "start_url": "/",
+  "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",
