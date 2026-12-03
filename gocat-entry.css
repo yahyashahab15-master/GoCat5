@@ -379,3 +379,18 @@
 @media (prefers-reduced-motion: reduce) {
   .gocat-public-entry *, .gocat-public-entry *::before, .gocat-public-entry *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Authentication controls stay legible in both the browser dialog and installed app. */
+#authScreen .google-auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 0 16px;
+}
+#authScreen .google-auth-btn svg { display: block; width: 19px; height: 19px; flex: 0 0 19px; }
+#authScreen .google-auth-label { line-height: 1; }
+#authScreen .auth-login-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+#authScreen .auth-recovery-note { margin: -7px 0 4px; color: var(--muted2); font-size: 11px; line-height: 1.55; }
+.gocat-installed-app #authScreen .auth-recovery-note { color: #879e90; }
