@@ -485,6 +485,12 @@ function hasGoCatAuthReturn() {
         hash.get("type") === "recovery" || hash.has("error") || hash.has("error_code");
 }
 
+function hasGoCatRecoveryReturn() {
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+    return query.get("type") === "recovery" || hash.get("type") === "recovery";
+}
+
 function isValidGoCatDateOfBirth(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
     const [year, month, day] = value.split("-").map(Number);
@@ -635,6 +641,10 @@ listen("forgotPasswordBtn", "click", async function () {
         button.disabled = false;
         button.textContent = "Forgot password?";
     }
+});
+
+listen("forgotEmailBtn", "click", function () {
+    showAuthMessage("If you created your account with Google, use Continue with Google. Otherwise, search the inboxes you use for a GoCat signup or confirmation email. For privacy, GoCat cannot reveal an account email address from a username.");
 });
 
 listen("resendSignupEmailBtn", "click", async function () {
@@ -5714,7 +5724,13 @@ async function initializeGoCat() {
 
         if (session?.user) {
             currentUser = session.user;
-            await withTimeout(startGoCat(), 25000, "Loading your GoCat account timed out. Check your connection and permissions.");
+            if (hasGoCatRecoveryReturn()) {
+                openPasswordResetScreen();
+            } else {
+                await withTimeout(startGoCat(), 25000, "Loading your GoCat account timed out. Check your connection and permissions.");
+            }
+        } else if (hasGoCatRecoveryReturn()) {
+            openPasswordResetScreen();
         } else if (installed) {
             openLoginScreen("Sign in to your GoCat account to continue.");
         } else if (authStart === "register") {
