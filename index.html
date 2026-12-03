@@ -1,1259 +1,205 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07110c">
 <meta name="application-name" content="GoCat">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/gocat-growth.css">
-<link rel="stylesheet" href="/gocat-chat-admin.css">
-<link rel="stylesheet" href="/gocat-followers.css">
-<link rel="stylesheet" href="/gocat-privacy.css">
-<title>GoCat — Discover Videos, Explore Creators & Share</title>
-<meta name="description" content="GoCat is a video-sharing platform where you can discover videos, explore creators, watch Reels, and share your own content.">
+<meta name="description" content="Install GoCat to discover videos, share Reels and Stories, join communities, and build your creator space. Explore the GoCat experience.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://gocat.vercel.app/">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="GoCat">
-<meta property="og:title" content="GoCat — Discover Videos, Explore Creators & Share">
-<meta property="og:description" content="Discover videos, explore creators, watch Reels, and share your own content on GoCat.">
-<meta property="og:url" content="https://gocat.vercel.app/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="GoCat — Discover Videos, Explore Creators & Share">
-<meta name="twitter:description" content="Discover videos, explore creators, watch Reels, and share your own content on GoCat.">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "GoCat",
-  "url": "https://gocat.vercel.app/",
-  "description": "A video-sharing platform for discovering videos, exploring creators, watching Reels, and sharing content.",
-  "inLanguage": "en"
-}
-</script>
-
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/gocat-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="icon" type="image/svg+xml" href="gocat-logo.svg">
-<link rel="stylesheet" href="random go.css">
-<link rel="stylesheet" href="/gocat-upgrades.css">
-<link rel="stylesheet" href="/gocat-mobile-polish.css">
-<link rel="stylesheet" href="/gocat-commercial-polish.css">
-<link rel="stylesheet" href="/gocat-creator-launchpad.css">
-<link rel="stylesheet" href="/gocat-batch-upload.css">
-<link rel="stylesheet" href="/gocat-thumbnail-repair.css">
-    <link rel="stylesheet" href="/gocat-advanced.css">
-<link rel="stylesheet" href="/gocat-communities.css">
-<link rel="stylesheet" href="/gocat-stories.css">
-<link rel="stylesheet" href="/gocat-group-chat.css">
-<link rel="stylesheet" href="/gocat-voice-notes.css">
-<link rel="stylesheet" href="/gocat-voice-calls.css">
-    <link rel="stylesheet" href="/gocat-chat-refresh.css">
-<link rel="stylesheet" href="/gocat-masterpiece.css">
-<link rel="stylesheet" href="/gocat-experience.css">
-
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script defer src="/gocat-media.js"></script>
-<script defer src="randomgo.js"></script>
-<script defer src="gocat-communities.js"></script>
-<script defer src="gocat-stories.js"></script>
-<script defer src="gocat-enhancements.js"></script>
-<script defer src="/gocat-commercial-polish.js"></script>
-<script defer src="/gocat-creator-launchpad.js"></script>
-<script defer src="/gocat-batch-upload.js"></script>
-<script defer src="/gocat-thumbnail-repair.js"></script>
-    <script defer src="/gocat-advanced.js"></script>
-    <script defer src="/gocat-group-chat.js"></script>
-    <script defer src="/gocat-voice-notes.js"></script>
-    <script defer src="/gocat-voice-calls.js"></script>
-<script defer src="/gocat-pwa.js"></script>
-    <script defer src="/gocat-chat-refresh.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/gocat-landing.css">
+<title>GoCat — Discover. Create. Connect.</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoCat">
+<meta property="og:title" content="GoCat — Discover. Create. Connect.">
+<meta property="og:description" content="A creator-first space for videos, Reels, Stories, posts, and communities.">
+<meta property="og:url" content="https://gocat.vercel.app/">
+<meta property="og:image" content="https://gocat.vercel.app/gocat-logo.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GoCat — Discover. Create. Connect.">
+<meta name="twitter:description" content="Discover videos, share your perspective, and build your creator space.">
+<script>
+(function () {
+  try {
+    if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true) {
+      window.location.replace("/app.html");
+    }
+  } catch (_) {}
+})();
+</script>
+<script defer src="/gocat-landing.js"></script>
 </head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="GoCat home">
+    <img src="/gocat-logo.svg" width="40" height="40" alt="">
+    <span>GoCat</span>
+  </a>
+  <button class="mobile-nav-toggle" id="siteMenuBtn" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="Open navigation">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+    <a href="#experience">Experience</a>
+    <a href="#creators">For creators</a>
+    <a href="#communities">Communities</a>
+  </nav>
+  <div class="site-header-actions">
+    <a class="site-btn site-btn-quiet" href="/app.html">Open web preview</a>
+    <button class="site-btn site-btn-primary" type="button" data-install>Install GoCat</button>
+  </div>
+</header>
 
-<body class="dark">
-
-
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/webp;base64,UklGRsIIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQSOMEAAABAQZtIzlSZq7/Pn/Ae4VCRP8nAGj3CjhFIAlK4ajNbXL4zvZNiOQTPOn7LNu+05s42k1S+a9aUQHwvrVSCvicSMTdJUMgkLQ/+gIRkboVRZLUDMcLA9FAcoQyBKAyO+AfMQHpiba2Q9K2bVv7fkTZVZd127Z52b3btm3btm3btm3bd5lZcexbIyOOjMwb7YiYAOJTMytSNBAxQpZSQCoQDwBuo+IupPkcalEuq4l+/6lfQAoNL6nWwslnXmtl4y1PcusTqAaA3mde+YGapCElaq522xvT+NJoADpMGhX84AVvOiBpCA46+z5LkOUWqi4ZDsSTWI8BFCR+9LQf4p1Zks59DVCnyoC6uiEOxolGcyhxl+uTvRNLNdd97CmEEu1LNIrCENe/2RFgTdZmXnPi4+5A4JRG06Di7BuQXY4UbTB5t0etKBLl6iZlTjpjiebxprmLnHybS5ITg3aj7A4/u/ufr3T5Sx67NN2yDNmNga2DUIJffjtf5SIap1jZnQ4HUyRW3/LRhfNOWTGyDGsxo9uBcuLnz3/9JR5/LiCMEVSZjD8+/VPc4VwUif/AcD70Sk5+FRGJ/8Saf378Xzz4dCLxH1lXf/4J9gKC/0zPrP4DmyFsxKxlnKpn0UPGgBpaa83CpPF7Bo2wNKQKb5q98FzwbUxF2Q1iW6Yh5Gqnz+Pkq1J9929JFIYb3/7kV37xbwD1mcBAWJuw7X1a//k5CwplvP2FX2aEjVcx4Pde/mWoJA1NTf6Zb1S56FtfIykY3UpPolT8bQ+CQhuef/DzntuMJaqgMIWG5nEfOYVXTaLUgwlTB4YwqoaqforVLR5XulT2kqo+/0HHjzXJTGCSNeXqjlRAtrPxluz3xyg0eK8xxBrA48KXxVpSvmxOBWLjsIqkruS/RGBcfiynpmzfVlC6u+/hdC07+E3TZRDN4nOq2sRWD5zOw3/yFwuAEyj9EaV7u4gh1ukNkQBxFNbi/B01iZ09hpvTzWmu6La3hYYSbF6Y3NBDLcEJWJ/Y3qDu747q3i9KAox/UXol+s0W33cDhn0S7X8scE5NuS8u/cCtJJO5UIuZJMwE0j8/hJrET7G2fIkzVEHwFUZXfKc3LmvA9NRKBpiDAQJDYLKssmgDvk/Q7GFfqg3RoTFzk2mvImNu2Mx18JYq3odaSLABFWiglJ91xpYJzBzoXTjaPL/1IKml/7Jv/C24l9SQ8m3vvuGiDw7nn0+p//btlot44Na3frVHecqnPXndzQBBzP70LliJLvZiS0UJfv/TX283SeOL4k97E8nBhHm1f/GLhlHqcZ+TZSXKySh9RmLz34S5YWZYnrwiRrFZ9XQGDanpcOppD2f/gBwYmEBchoE9LnBBrKy9rl59J9/ZmUICk5l5XGA2bBBcx0zS8ZJR/+sQkxAgxeyMjMETfkB0sVRR91IIwEySaZKuV/9CygMtTEtr46Y+yfG0ukfX4k9fwckqyCxMi8193CSkHFP8boPuxda7vwLUZmZA+NwMbIyR3RQ4E/6TLx8wTCU++Yy73XgcUBDV5iKsrdfKMvOJMX78wS/jGgYCuPipN77C8ZPA4Wl4mpubnp4js/Pb7311tQdiyDkpYOzYE5aWJ3/4Nfv4g5/0yMc88lG2u/lvB5IYRXdlGj0oTpIYVTPDUAa3Jkn8vwoAVlA4ILgDAACwEQCdASpAAEAAPm0ulEekIiIhKhZqMIANiWQAwRBnuWnAbcvzAecbzs3WS7xz+5fpYXdHXmHSy09KbjL9GDOfqE/x/+ff8XsC/tV7IH6VmSb7jORoLGGAU+AdNM3E9veS9C34umymkStYzv04687PyVK2uihBnVw5NfP6iYiJ5Lz0Eji020dVnuIHXOir3xyva1DPQwAA/v5JwMYR6pg+JAVueLBbfmymhgH/ImvY3aDhmSfhNjHf/byAmtrJt8d0iyrI7thLZ60gcLj7+LFG3sB48PcBn6GfH8hClC/p1Ch1r/EVzyP5w3emm4SdUHq6ovM7ZsdTk+wqxigu5azwE0qpiKlB0jq/N/Z6m9+acqBLPh63tZFle9z44+JtVnd8Q+LJs1f9mJiLeJ3tgGeapionQdNnWEljG0lBuvHVPuJ6hbN7AHIsfL2XfSKp5XY023uFMqbW3iSk7eDdRzhc7kVCXvfzxQqBEYdexQqLNbZznl+qVoiBnBusDecNuHvdZ8HAFOH124EtU6IX3uhLD7gAeWP9hugmsPOWRC0XkYvTFAxriEpoTP0TWZAAOySGJ2YEzSCcqDxwVWZZy6DkTs2S/7l4951jeGcuZbFBlZIijA8SHktSwVGn8ASNxHIHsZDKlWWefTPWbdSm7Lj3OoADqoGo70zShknv/D9EPh9OCE2x7kH0IX5EgTKzESoqXYhEOGCS7WwAuSNwqcCuH4G3KWr21hge773CNnjphPNPDP/ltuwbe+82mkbSHc1VtlxcvV8w/9gmW12TarLG7xeB79yK66zMV/ffBlH/arGeQbXvlsQAKe3tJmsZytudmLVeA6K52E/nHDpAPpsGkoMUAhaCoFHx+zAQxl/RbDt68pD94ZrooBNNXKLpZVtJXny+sG3gWJojipeeDxExett/Fhpa0LiOZ85d8oli7LunFbIFDmlX/cnGfPTFyz+nBYoiNTEDr7tPaylqmw2m7EJyNfePe/KFQiiy/7xRmWKQcbgPVJ8XOUX3y47dAqHWqlTagYUEja5HqP6uqb3e/LvhHDbB17ZZLPStXWwUxxjrdHprKz7NnyJcjR/+NCJx6qq0TFzFUWjGVvnzmi1qdsdVeLGOHv5SiSHQie2mqAGM00Ck1KCAPob5rzL6Jd2FhKoMAq0h6J5S5yiSEo4dk7e6ZxnOD5//4SS/MZT+b0x/FbfmR2p08EO4MxyyM8HqhyxulFh/E86CwUozEfA/vuHxjurMRjB9YGX9OZ+PHhhMbvzAAAAA"/></symbol>
-</svg>
-<!-- LOADER -->
-<div id="loader" class="loader-screen" role="status" aria-live="polite">
-    <div class="gocat-loader-orbit orbit-one"></div>
-    <div class="gocat-loader-orbit orbit-two"></div>
-    <div class="gocat-loader-glow"></div>
-    <div class="gocat-loader-content">
-        <div class="gocat-loader-mark"><img id="gocatLoaderLogo" src="./gocat-logo.svg?v=20261113" alt="GoCat logo" width="64" height="64" decoding="sync" fetchpriority="high"><span id="gocatLoaderLogoFallback" class="gocat-loader-logo-fallback" hidden aria-hidden="true">G</span><span></span></div>
-        <div class="gocat-loader-wordmark">Go<span>Cat</span></div>
-        <p class="gocat-loader-tagline">A world of things to watch.</p>
-        <div class="gocat-loader-track"><span></span></div>
-        <small>Preparing your feed</small>
-    </div>
-    <div class="gocat-loader-corner">DISCOVER · CREATE · CONNECT</div>
-</div>
-
-<!-- GUEST-FIRST AUTH DIALOG -->
-<div id="authScreen" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <button class="auth-modal-backdrop" type="button" data-close-auth aria-label="Close sign in"></button>
-    <section class="auth-card auth-modal-card">
-    <div class="modal-heading auth-modal-heading">
-        <div class="auth-brand"><span class="brand-symbol"><svg viewBox="0 0 32 32"><use href="#logo"/></svg></span><strong>GoCat</strong></div>
-        <button id="authCloseBtn" class="icon-btn" type="button" aria-label="Close sign in"><i data-icon="close"></i></button>
-    </div>
-    <div class="auth-eyebrow">DISCOVER · CREATE · CONNECT</div>
-    <h1 id="authTitle">Welcome back</h1>
-    <p id="authSubtitle" class="auth-sub">Log in to your GoCat account.</p>
-    <div class="auth-divider"><span>YOUR GOCAT ACCOUNT</span></div>
-    <form id="loginForm" class="auth-form">
-        <label>Email address<input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
-        <label>Password
-            <span class="auth-password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="auth-password-toggle" type="button" data-password-toggle="loginPassword">Show</button></span>
-        </label>
-        <div class="auth-login-tools"><button id="forgotPasswordBtn" class="text-btn" type="button">Forgot password?</button></div>
-        <button class="primary-btn full-btn auth-submit-btn" type="submit">Log in</button>
-        <button id="googleLoginBtn" class="google-auth-btn full-btn" type="button"><span aria-hidden="true">G</span> Continue with Google</button>
-        <button id="resendSignupEmailBtn" class="soft-btn full-btn auth-resend-btn hidden" type="button">Resend confirmation email</button>
-        <p class="auth-switch">New to GoCat? <button id="showRegister" type="button">Create an account</button></p>
-    </form>
-    <form id="registerForm" class="auth-form hidden">
-        <div class="auth-field-grid">
-            <label>Full name<input id="registerFullName" type="text" maxlength="80" autocomplete="name" placeholder="Your full name" required></label>
-            <label>Username<input id="registerUsername" type="text" minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Choose a username" required></label>
+<main>
+  <section class="hero-section">
+    <div class="hero-grid"></div>
+    <div class="hero-glow hero-glow-a"></div>
+    <div class="hero-glow hero-glow-b"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE CREATOR NETWORK</div>
+        <h1>Discover more.<br><span>Create without limits.</span></h1>
+        <p class="hero-description">A space for videos, Reels, Stories, conversations, and communities. Find the creators you connect with—and build something of your own.</p>
+        <div class="hero-actions">
+          <button class="site-btn site-btn-primary site-btn-large" type="button" data-install>Install GoCat <span aria-hidden="true">↗</span></button>
+          <a class="site-btn site-btn-outline site-btn-large" href="/app.html">Explore GoCat <span aria-hidden="true">→</span></a>
         </div>
-        <label>Date of birth<input id="registerDob" type="date" autocomplete="bday" required><small class="auth-field-note">Your birth date is private and is not shown on your profile.</small></label>
-        <label>Email address<input id="registerEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
-        <label>Password
-            <span class="auth-password-wrap"><input id="registerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><button class="auth-password-toggle" type="button" data-password-toggle="registerPassword">Show</button></span>
-        </label>
-        <label>Confirm password
-            <span class="auth-password-wrap"><input id="registerConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Enter the password again" required><button class="auth-password-toggle" type="button" data-password-toggle="registerConfirm">Show</button></span>
-        </label>
-        <p class="auth-field-note">Use at least 8 characters with uppercase and lowercase letters and a number.</p>
-        <button class="primary-btn full-btn auth-submit-btn" type="submit">Create account</button>
-        <p class="auth-switch">Already have an account? <button id="showLogin" type="button">Log in</button></p>
-    </form>
-    <form id="resetPasswordForm" class="auth-form hidden">
-        <label>New password
-            <span class="auth-password-wrap"><input id="resetPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Create a new password" required><button class="auth-password-toggle" type="button" data-password-toggle="resetPassword">Show</button></span>
-        </label>
-        <label>Confirm new password<input id="resetPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Enter it again" required></label>
-        <p class="auth-field-note">Use at least 8 characters with uppercase and lowercase letters and a number.</p>
-        <button class="primary-btn full-btn auth-submit-btn" type="submit">Save new password</button>
-        <p class="auth-switch">Remembered your password? <button id="resetBackToLogin" type="button">Back to log in</button></p>
-    </form>
-    <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
-    <div class="auth-privacy-note"><span aria-hidden="true">🔒</span> Your password is handled securely by GoCat authentication. Your date of birth stays private.</div>
-    <button id="continueGuestBtn" class="soft-btn full-btn" type="button">Continue browsing as guest</button>
-</section>
-</div>
-
-<!-- APP -->
-<div id="app" class="app hidden">
-
-    <div id="sidebarScrim" class="scrim"></div>
-
-    <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#" data-page="home"><span class="brand-symbol"><svg viewBox="0 0 32 32"><use href="#logo"/></svg></span><strong>GoCat</strong></a>
-
-        <nav class="side-nav">
-            <button class="nav-link active" data-page="home"><i data-icon="home"></i><span>Home</span></button>
-            <button class="nav-link" data-page="reels"><i data-icon="shorts"></i><span>Reels</span></button>
-            <button class="nav-link" data-page="explore"><i data-icon="compass"></i><span>Explore</span></button>
-            <button class="nav-link" data-page="following"><i data-icon="users"></i><span>Following</span></button>
-        </nav>
-
-        <div class="side-divider"></div>
-        <div class="sidebar-caption">You</div>
-        <nav class="side-nav">
-            <button class="nav-link" data-page="profile"><i data-icon="user"></i><span>Your channel</span></button>
-            <button class="nav-link" data-page="history"><i data-icon="clock"></i><span>Watch history</span></button>
-            <button class="nav-link" data-page="studio"><i data-icon="chart"></i><span>Creator Studio</span></button>
-        </nav>
-
-        <div class="side-divider"></div>
-        <div class="sidebar-caption">Community</div>
-        <nav class="side-nav">
-            <button class="nav-link" data-page="posts"><i data-icon="post"></i><span>Posts</span></button>
-            <button class="nav-link" data-page="communities"><i data-icon="users"></i><span>Communities</span></button>
-            <button class="nav-link" data-page="chats"><i data-icon="message"></i><span>Messages</span></button>
-            <button class="nav-link" data-page="notifications"><i data-icon="bell"></i><span>Notifications</span></button>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <button id="sidebarSignInBtn" class="soft-btn full-btn guest-sidebar-signin" type="button">Sign in to GoCat</button>
-            <button id="themeBtn" class="nav-link"><i id="themeIcon"></i><span id="themeLabel">Light appearance</span></button>
-            <button class="nav-link" data-page="settings"><i data-icon="settings"></i><span>Settings</span></button>
-            <button id="adminNavBtn" class="nav-link hidden" data-page="admin"><i data-icon="shield"></i><span>Admin panel</span></button>
-            <div class="sidebar-user">
-                <div id="sidebarAvatar" class="avatar">G</div>
-                <div class="sidebar-user-info">
-                    <strong id="sidebarUsername">Creator</strong>
-                    <small>GoCat account</small>
-                </div>
-                <button id="logoutBtn" class="icon-btn" title="Sign out"><i data-icon="logout"></i></button>
-            </div>
+        <p class="install-note" id="installNote" role="status" aria-live="polite">Install GoCat on your device, or explore the public web preview first.</p>
+        <div class="hero-capabilities" aria-label="GoCat features">
+          <span>VIDEOS</span><i></i><span>REELS</span><i></i><span>STORIES</span><i></i><span>COMMUNITIES</span>
         </div>
-    </aside>
+      </div>
 
-    <main class="main-area">
-
-        <header class="topbar">
-            <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><i data-icon="menu"></i></button>
-            <a href="#" class="mobile-brand" data-page="home"><span class="brand-symbol"><svg viewBox="0 0 32 32"><use href="#logo"/></svg></span></a>
-
-            <div class="search-box">
-                <i data-icon="search"></i>
-                <input id="searchInput" type="search" placeholder="Search videos, Reels and creators">
-                <button id="clearSearch" type="button" class="icon-btn hidden" aria-label="Clear search"><i data-icon="close"></i></button>
-            </div>
-
-            <div class="topbar-actions">
-                <button id="uploadTopBtn" class="primary-btn"><i data-icon="plus"></i><span>Create</span></button>
-                <button id="topProfileBtn" class="top-avatar">G</button>
-            </div>
-        </header>
-
-        <div class="page-wrap">
-
-            <!-- HOME -->
-            <section id="page-home" class="page-section">
-                <div class="home-welcome" aria-labelledby="homeWelcomeTitle">
-                    <div class="home-welcome-copy">
-                        <span class="home-welcome-kicker">DISCOVER · CREATE · CONNECT</span>
-                        <h1 id="homeWelcomeTitle">Find something worth watching.</h1>
-                        <p>Explore videos, discover new creators, and find your next favorite Reel. Then share something of your own with the GoCat community.</p>
-                        <div class="home-welcome-actions">
-                            <button class="primary-btn" type="button" data-page="explore">Explore videos</button>
-                            <button class="soft-btn" type="button" data-open-upload="video">Start creating</button>
-                        </div>
-                    </div>
-                    <div class="home-welcome-art" aria-hidden="true">
-                        <div class="home-welcome-orbit">
-                            <span class="home-welcome-play">▶</span>
-                            <i class="home-welcome-dot one"></i>
-                            <i class="home-welcome-dot two"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="home-feed-mode" role="group" aria-label="Home feed order">
-                    <span class="home-feed-mode-label">Feed</span>
-                    <button type="button" class="feed-mode-btn active" data-feed-mode="for-you" aria-pressed="true">For you</button>
-                    <button type="button" class="feed-mode-btn" data-feed-mode="latest" aria-pressed="false">Latest</button>
-                </div>
-                <div class="chips-bar">
-                <div id="topicChips" class="topic-chips">
-                    <button class="topic-chip active" data-topic="All">All</button>
-                    <button class="topic-chip" data-topic="Gaming">Gaming</button>
-                    <button class="topic-chip" data-topic="Technology">Technology</button>
-                    <button class="topic-chip" data-topic="Education">Education</button>
-                    <button class="topic-chip" data-topic="Sports">Sports</button>
-                    <button class="topic-chip" data-topic="Music">Music</button>
-                    <button class="topic-chip" data-topic="Art">Art</button>
-                    <button class="topic-chip" data-topic="Cooking">Cooking</button>
-                    <button class="topic-chip" data-topic="Entertainment">Entertainment</button>
-                    <button class="topic-chip" data-topic="Other">Other</button>
-                </div>
-                <button id="refreshFeedBtn" class="icon-btn" title="Refresh feed" aria-label="Refresh feed"><i data-icon="refresh"></i></button>
-                </div>
-
-                <section class="stories-section" aria-labelledby="storiesHeading">
-                    <div class="stories-heading">
-                        <div><h2 id="storiesHeading">Stories</h2><p>Little moments, here for 24 hours.</p></div>
-                        <button id="storyCreateBtn" class="soft-btn" type="button" data-story-create>+ Add story</button>
-                    </div>
-                    <div id="storiesTray" class="stories-tray" aria-live="polite">
-                        <div class="gocat-stories-empty">Loading stories…</div>
-                    </div>
-                </section>
-
-                <div class="home-creators-section">
-                    <div class="section-heading">
-                        <h2>Creators to follow</h2>
-                        <button class="text-btn" data-page="explore">See all</button>
-                    </div>
-                    <div id="suggestedCreators" class="creator-strip"></div>
-                </div>
-
-                <div id="homeFeed" class="home-feed"></div>
-
-                <div id="homeEmpty" class="empty-card hidden">
-                    <h3>Nothing here yet</h3>
-                    <p>Try another topic, or upload the first video.</p>
-                    <button class="primary-btn" data-open-upload="video">Upload a video</button>
-                </div>
-
-                <div id="homeLoadMoreWrap" class="load-more-wrap hidden">
-                    <button id="homeLoadMore" class="soft-btn">Show more</button>
-                    <span id="homeCount" class="muted-text"></span>
-                </div>
-            </section>
-
-            <!-- SHORTS -->
-            <section id="page-reels" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Reels</h1></div>
-                    <button id="createReelBtn" class="primary-btn"><i data-icon="plus"></i>Create Reel</button>
-                </div>
-                <div class="home-feed-mode reels-feed-mode" role="group" aria-label="Reels order">
-                    <span class="home-feed-mode-label">Show</span>
-                    <button type="button" class="feed-mode-btn active" data-feed-mode="for-you" aria-pressed="true">For you</button>
-                    <button type="button" class="feed-mode-btn" data-feed-mode="latest" aria-pressed="false">Latest</button>
-                </div>
-                <div class="shorts-workspace"><div id="reelsFeed" class="reels-feed"></div></div>
-                <div id="reelsLoadMoreWrap" class="load-more-wrap hidden">
-                    <button id="reelsLoadMore" class="soft-btn">Show more Reels</button>
-                </div>
-            </section>
-
-            <!-- EXPLORE -->
-            <section id="page-explore" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Explore</h1></div>
-                </div>
-                <div class="weekly-creator-panel">
-                    <div class="weekly-creator-heading"><div><h2>Top creators this week</h2><p>Based on real views from the last seven days.</p></div><span>7 DAY LEADERS</span></div>
-                    <div id="weeklyCreatorsList" class="weekly-creators-list" aria-live="polite"></div>
-                </div>
-                <div class="tab-row">
-                    <button class="tab-btn active" data-explore-tab="videos">Videos</button>
-                    <button class="tab-btn" data-explore-tab="reels">Reels</button>
-                    <button class="tab-btn" data-explore-tab="people">Creators</button>
-                    <button class="tab-btn" data-explore-tab="posts">Posts</button>
-                </div>
-                <div id="exploreVideos" class="video-grid"></div>
-                <div id="explorePeople" class="people-grid hidden"></div>
-                <div id="explorePosts" class="posts-feed hidden"></div>
-                <div id="exploreLoadMoreWrap" class="load-more-wrap hidden">
-                    <button id="exploreLoadMore" class="soft-btn">Show more</button>
-                    <span id="exploreCount" class="muted-text"></span>
-                </div>
-            </section>
-
-            <!-- FOLLOWING -->
-            <section id="page-following" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Following</h1></div>
-                </div>
-                <div id="followingFeed" class="video-grid"></div>
-                <div id="followingEmpty" class="empty-card hidden">
-                    <h3>Your feed is empty</h3>
-                    <p>Follow creators to see their videos here.</p>
-                    <button class="primary-btn" data-page="explore">Find creators</button>
-                </div>
-            </section>
-
-            <!-- HISTORY -->
-            <section id="page-history" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Watch history</h1></div>
-                    <button id="clearHistoryBtn" class="danger-outline-btn">Clear history</button>
-                </div>
-                <div id="historyFeed" class="history-feed"></div>
-                <div id="historyEmpty" class="empty-card hidden">
-                    <h3>No watch history</h3>
-                    <p>Videos you play will show up here.</p>
-                </div>
-            </section>
-
-            <!-- POSTS -->
-            <section id="page-posts" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Posts</h1></div>
-                </div>
-                <div class="posts-column">
-                    <div id="guestPostPrompt" class="empty-card guest-action-prompt hidden">
-                        <strong>Join the conversation</strong><p>Sign in to publish posts, add photos and interact with creators.</p>
-                        <button class="primary-btn" type="button" data-login-trigger>Sign in</button>
-                    </div>
-                    <form id="createPostForm" class="create-post-card">
-                        <textarea id="postContent" maxlength="1000" placeholder="What's on your mind?"></textarea>
-                        <label class="post-audience-label">Post audience
-                            <select id="postVisibility">
-                                <option value="public">Everyone</option>
-                                <option value="followers">Followers</option>
-                                <option value="private">Only me</option>
-                            </select>
-                        </label>
-                        <div class="post-compose-row">
-                            <label class="file-pill"><i data-icon="image"></i>Add image
-                                <input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                            </label>
-                            <span id="postImageName" class="muted-text"></span>
-                            <button class="primary-btn" type="submit">Post</button>
-                        </div>
-                    </form>
-                    <div id="postsFeed" class="posts-feed"></div>
-                    <div id="postsLoadMoreWrap" class="load-more-wrap hidden">
-                        <button id="postsLoadMore" class="soft-btn">Show more posts</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- COMMUNITIES -->
-            <section id="page-communities" class="page-section hidden">
-                <div class="page-title-row community-page-heading">
-                    <div>
-                        <h1>Communities</h1>
-                        <p>Find people who share your interests, join a community, and post together.</p>
-                    </div>
-                    <button id="openCommunityCreate" class="primary-btn" type="button"><i data-icon="plus"></i><span>Create community</span></button>
-                </div>
-
-                <section id="communityCreatePanel" class="settings-card community-create-panel hidden">
-                    <div class="section-heading">
-                        <div><h2>Create a community</h2><p>Start a public place around a topic you care about.</p></div>
-                        <button id="closeCommunityCreate" class="icon-btn" type="button" aria-label="Close community form"><i data-icon="close"></i></button>
-                    </div>
-                    <form id="communityCreateForm" class="community-create-form">
-                        <label>Community name
-                            <input id="communityName" type="text" minlength="3" maxlength="50" placeholder="Example: Gaming Corner" required>
-                        </label>
-                        <label>Category
-                            <select id="communityCategory">
-                                <option>Gaming</option><option>Technology</option><option>Education</option>
-                                <option>Sports</option><option>Music</option><option>Art</option>
-                                <option>Cooking</option><option>Entertainment</option><option>Other</option>
-                            </select>
-                        </label>
-                        <label class="community-description-field">Description
-                            <textarea id="communityDescription" maxlength="500" rows="3" placeholder="What is this community about?"></textarea>
-                        </label>
-                        <div class="community-form-actions">
-                            <button class="primary-btn" type="submit">Create community</button>
-                            <span class="muted-text">Public communities are visible to everyone.</span>
-                        </div>
-                    </form>
-                </section>
-
-                <div id="communityDirectory">
-                    <div class="community-directory-toolbar">
-                        <div><h2>Explore communities</h2><p>Join the conversations that interest you.</p></div>
-                        <div class="community-discovery-filters">
-                        <label class="community-filter-label">Category
-                            <select id="communityCategoryFilter">
-                                <option value="All">All categories</option>
-                                <option>Gaming</option><option>Technology</option><option>Education</option>
-                                <option>Sports</option><option>Music</option><option>Art</option>
-                                <option>Cooking</option><option>Entertainment</option><option>Other</option>
-                            </select>
-                        </label>
-                        <label class="community-filter-label">Sort by
-                            <select id="communitySortFilter">
-                                <option value="active">Most active</option>
-                                <option value="newest">Newest</option>
-                            </select>
-                        </label>
-                        </div>
-                    </div>
-                    <div id="communityGrid" class="community-grid">
-                        <div class="empty-card">Loading communities…</div>
-                    </div>
-                </div>
-
-                <section id="communityDetail" class="community-detail hidden">
-                    <button class="soft-btn community-back-btn" type="button" data-community-back>← All communities</button>
-                    <div id="communityDetailHeader" class="community-detail-header"></div>
-                    <div id="communityMembershipAction" class="community-membership-action"></div>
-                    <div class="community-posts-heading"><div><h2>Community posts</h2><p>Updates from members of this community.</p></div></div>
-                    <div id="communityGuestPrompt" class="empty-card guest-action-prompt hidden">
-                        <strong>Join the conversation</strong>
-                        <p>Sign in and join this community to publish a post.</p>
-                        <button class="primary-btn" type="button" data-login-trigger>Sign in</button>
-                    </div>
-                    <form id="communityPostForm" class="community-post-form hidden">
-                        <textarea id="communityPostContent" maxlength="2000" rows="3" placeholder="Share an update, photo, or video with this community…"></textarea>
-                        <div class="community-media-compose-row">
-                            <label class="file-pill community-media-picker"><i data-icon="image"></i>Add photo or video
-                                <input id="communityPostMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
-                            </label>
-                            <span id="communityPostMediaName" class="muted-text"></span>
-                            <button class="primary-btn" type="submit">Publish post</button>
-                        </div>
-                        <small class="muted-text">Vercel Blob Hobby currently includes 1 GB average storage and 10 GB monthly Blob data transfer. Upload only videos you own or have permission to share.</small>
-                    </form>
-                    <div id="communityPostsFeed" class="community-posts-feed"></div>
-                </section>
-            </section>
-
-            <!-- MESSAGES -->
-            <section id="page-chats" class="page-section hidden">
-                <div class="page-title-row chat-page-heading">
-                    <div>
-                        <h1>Messages</h1>
-                        <p>Keep up with the creators you connect with.</p>
-                    </div>
-                    <span class="chat-private-note"><span></span> Private conversations</span>
-                    <button id="gocatEnableCallAlerts" class="gocat-call-alert-btn" type="button"><span aria-hidden="true">♧</span><span>Enable call alerts</span></button>
-                </div>
-                <div class="chat-layout">
-                    <aside class="chat-friends">
-                        <div class="chat-inbox-heading">
-                            <div><h3>Inbox</h3><p>Your conversations</p></div>
-                            <span id="chatThreadCount" class="chat-thread-count">0</span>
-                        </div>
-                        <label class="chat-search-wrap">
-                            <span aria-hidden="true">⌕</span>
-                            <input id="chatSearch" class="chat-search" type="search" placeholder="Search people" aria-label="Search conversations">
-                        </label>
-                        <div class="gocat-group-tools">
-                            <button id="chatNewGroupBtn" class="gocat-group-create-btn" type="button">
-                                <span aria-hidden="true">＋</span><span>New group</span><small>Invite connections</small>
-                            </button>
-                        </div>
-                        <p class="chat-list-caption gocat-group-caption">GROUP CHATS</p>
-                        <div id="chatGroupList" class="gocat-group-list"></div>
-                        <p class="chat-list-caption">MUTUAL CONNECTIONS</p>
-                        <div id="chatFriends" class="chat-friends-list"></div>
-                    </aside>
-                    <div class="chat-panel">
-                        <div class="chat-title">
-                            <button id="chatBackBtn" class="chat-back-btn" type="button" aria-label="Back to conversations">←</button>
-                            <div class="chat-title-profile">
-                                <span id="chatHeaderAvatar" class="chat-header-avatar">✦</span>
-                                <div class="chat-title-copy">
-                                    <strong id="chatTitle">Select a conversation</strong>
-                                    <small id="chatPresence" class="chat-presence">Messages follow each creator's privacy settings</small>
-                                </div>
-                            </div>
-                            <div class="chat-title-actions">
-                                <button id="chatVoiceCallBtn" class="gocat-call-start-btn" type="button" disabled title="Start a private one-to-one voice call" aria-label="Start a voice call">☎ <span>Call</span></button>
-                                <button id="chatVideoCallBtn" class="gocat-call-start-btn gocat-video-call-start-btn" type="button" disabled title="Start a private one-to-one video call" aria-label="Start a video call">▣ <span>Video</span></button>
-                                <span class="chat-encryption-note">✦ &nbsp; Your private space</span>
-                            </div>
-                        </div>
-                        <div id="chatMessages" class="chat-messages">
-                            <div class="chat-empty-state">
-                                <span class="chat-empty-icon">✦</span>
-                                <strong>Your messages, in one place</strong>
-                                <p>Choose a mutual connection to start a private conversation.</p>
-                            </div>
-                        </div>
-                        <div id="chatTypingStatus" class="chat-typing" aria-live="polite"></div>
-                        <div class="chat-emoji-row" aria-label="Quick reactions">
-                            <span class="chat-quick-label">Quick reactions</span>
-                            <button type="button" data-chat-emoji="👍" aria-label="Add thumbs up">👍</button>
-                            <button type="button" data-chat-emoji="❤️" aria-label="Add heart">❤️</button>
-                            <button type="button" data-chat-emoji="😂" aria-label="Add laugh">😂</button>
-                            <button type="button" data-chat-emoji="🎉" aria-label="Add celebration">🎉</button>
-                        </div>
-                        <div id="chatAttachmentPreview" class="chat-attachment-preview hidden">
-                            <span id="chatAttachmentName"></span>
-                            <button id="chatClearAttachment" type="button" aria-label="Remove attachment">×</button>
-                        </div>
-                        <div id="chatUploadStatus" class="chat-upload-status">Files from this device or other apps · Max 50 MB</div>
-                        <div id="gocatVoiceRecordingPanel" class="gocat-voice-recording" hidden aria-live="polite">
-                            <span class="gocat-voice-recording-pulse" aria-hidden="true"></span>
-                            <div class="gocat-voice-recording-copy">
-                                <strong>Recording voice note</strong>
-                                <small>Private · compressed audio · Up to 2 minutes</small>
-                            </div>
-                            <time id="gocatVoiceRecordingTime">00:00</time>
-                            <button id="gocatVoiceCancelBtn" type="button" class="gocat-voice-cancel">Cancel</button>
-                            <button id="gocatVoiceFinishBtn" type="button" class="gocat-voice-finish">Finish</button>
-                        </div>
-                        <div id="gocatVoiceNoteReview" class="gocat-voice-review hidden">
-                            <span>Voice note ready to send</span>
-                            <audio id="gocatVoiceNoteAudio" controls preload="metadata" aria-label="Play voice note before sending"></audio>
-                            <button id="gocatVoiceSendBtn" type="button" class="gocat-voice-send" disabled>Send voice message <span aria-hidden="true">➤</span></button>
-                        </div>
-                        <form id="chatForm" class="chat-compose">
-                            <button id="chatAttachBtn" class="chat-attach-btn" type="button" disabled aria-label="Attach a file" title="Attach a photo, video, audio clip or document">＋</button>
-                            <button id="chatVoiceNoteBtn" class="gocat-voice-note-btn" type="button" disabled aria-label="Record a voice note" title="Record a compressed voice note">🎙</button>
-                            <input id="chatAttachmentFile" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm,application/pdf,text/plain,text/csv,application/zip,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
-                            <div class="chat-compose-field">
-                                <textarea id="messageInput" maxlength="10000" rows="1" placeholder="Write a message…" aria-label="Write a message. Press Enter to send." disabled></textarea>
-                                <small>Enter to send <span>·</span> Shift + Enter for a new line</small>
-                            </div>
-                            <button id="sendMessageBtn" class="primary-btn" type="submit" disabled><span>Send</span><span aria-hidden="true">➤</span></button>
-                        </form>
-                    </div>
-                </div>
-                <div id="chatGroupCreator" class="gocat-group-modal" hidden aria-hidden="true">
-                    <button id="chatGroupModalBackdrop" class="gocat-group-modal-backdrop" type="button" aria-label="Close group creator"></button>
-                    <section class="gocat-group-dialog" role="dialog" aria-modal="true" aria-labelledby="chatGroupModalTitle">
-                        <header class="gocat-group-dialog-head">
-                            <div class="gocat-group-dialog-icon" aria-hidden="true">✦</div>
-                            <div class="gocat-group-dialog-heading">
-                                <span>GO CAT MESSAGES</span>
-                                <h2 id="chatGroupModalTitle">Create a group</h2>
-                                <p>Bring your connections into one private conversation.</p>
-                            </div>
-                            <button id="chatCancelGroupBtn" class="gocat-group-close" type="button" aria-label="Close">×</button>
-                        </header>
-                        <div class="gocat-group-dialog-body">
-                            <label class="gocat-group-field">
-                                <span>Group name</span>
-                                <input id="chatGroupName" type="text" maxlength="60" placeholder="e.g. Weekend gaming squad" autocomplete="off">
-                            </label>
-                            <label class="gocat-group-field">
-                                <span>Find people</span>
-                                <input id="chatGroupMemberSearch" type="search" maxlength="60" placeholder="Search eligible connections" autocomplete="off">
-                            </label>
-                            <div class="gocat-group-selection-heading">
-                                <strong id="chatGroupSelectedCount">0 people selected</strong>
-                                <span>Up to 49 people</span>
-                            </div>
-                            <div id="chatGroupMemberPicker" class="gocat-group-member-picker"></div>
-                            <p class="gocat-group-help">Group creation checks every participant’s message privacy settings before inviting anyone.</p>
-                        </div>
-                        <footer class="gocat-group-dialog-actions">
-                            <button id="chatCancelGroupBtnFooter" class="soft-btn" type="button">Cancel</button>
-                            <button id="chatCreateGroupBtn" class="primary-btn" type="button" disabled>Create group</button>
-                        </footer>
-                    </section>
-                </div>
-            </section>
-
-            <!-- NOTIFICATIONS -->
-            <section id="page-notifications" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Notifications</h1></div>
-                    <button id="clearNotificationsBtn" class="soft-btn">Clear all</button>
-                </div>
-                <div id="notificationList" class="notification-list"></div>
-            </section>
-
-            <!-- STUDIO -->
-            <section id="page-studio" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Creator Studio</h1></div>
-                    <button class="primary-btn" data-open-upload="video"><i data-icon="upload"></i>Upload</button>
-                </div>
-                <section class="gocat-storage-status" aria-labelledby="gocatStorageStatusTitle">
-                    <div class="gocat-storage-status-heading">
-                        <div>
-                            <strong id="gocatStorageStatusTitle">Media storage</strong>
-                            <small>Where GoCat saves new photos, videos and Stories</small>
-                        </div>
-                        <span id="gocatStorageStatusLabel" data-state="inactive">Checking…</span>
-                    </div>
-                    <p id="gocatStorageStatusText">Checking external media storage…</p>
-                    <small id="gocatStorageStatusDetails">Existing uploads stay where they are.</small>
-                </section>
-                <div class="studio-stats">
-                    <div class="studio-stat-card"><span>Videos and Reels</span><strong id="studioVideos">0</strong></div>
-                    <div class="studio-stat-card"><span>Views</span><strong id="studioViews">0</strong></div>
-                    <div class="studio-stat-card"><span>Likes</span><strong id="studioLikes">0</strong></div>
-                    <div class="studio-stat-card"><span>Followers</span><strong id="studioFollowers">0</strong></div>
-                </div>
-                <section class="studio-analytics-card" aria-labelledby="studioAnalyticsTitle">
-                    <div class="studio-analytics-heading">
-                        <div><h2 id="studioAnalyticsTitle">Views over time</h2><p>Tracked views from signed-in accounts · Last 14 days</p></div>
-                        <strong id="studioAnalyticsTotal">—</strong>
-                    </div>
-                    <div id="studioViewsChart" class="studio-views-chart" role="status" aria-live="polite">
-                        <div class="studio-chart-skeleton" aria-hidden="true">
-                            <span style="--bar-height:28%"></span><span style="--bar-height:54%"></span><span style="--bar-height:38%"></span><span style="--bar-height:72%"></span><span style="--bar-height:46%"></span><span style="--bar-height:62%"></span><span style="--bar-height:35%"></span><span style="--bar-height:82%"></span><span style="--bar-height:50%"></span><span style="--bar-height:66%"></span><span style="--bar-height:40%"></span><span style="--bar-height:74%"></span><span style="--bar-height:48%"></span><span style="--bar-height:58%"></span>
-                        </div>
-                        <span class="gocat-visually-hidden">Loading view analytics…</span>
-                    </div>
-                    <p id="studioAnalyticsSummary" class="studio-analytics-summary"></p>
-                </section>
-                <div class="section-heading"><h2>Your content</h2></div>
-                <div id="studioContent" class="studio-content-list"></div>
-            </section>
-
-            <!-- PROFILE -->
-            <section id="page-profile" class="page-section hidden">
-                <div class="channel-cover"></div>
-                <div id="profileChannelHeader" class="channel-header" data-channel-theme="emerald">
-                    <div id="profileAvatar" class="channel-avatar">G</div>
-                    <div class="channel-details">
-                        <h1 id="profileUsername">Creator</h1>
-                        <p id="profileFullName" class="profile-full-name hidden"></p>
-                        <p id="profileEmail" class="muted-text"></p>
-                        <p id="profileBio">Welcome to GoCat.</p>
-                    </div>
-                    <button id="profileActionBtn" class="soft-btn">Edit channel</button>
-                </div>
-                <div class="channel-stats">
-                    <div><strong id="profileVideoCount">0</strong><span>Videos</span></div>
-                    <div><strong id="profileShortCount">0</strong><span>Reels</span></div>
-                    <button type="button" id="profileFollowersOpen" class="channel-stat-button" aria-label="View followers" aria-haspopup="dialog"><strong id="profileFollowerCount">0</strong><span>Followers</span></button>
-                    <button type="button" id="profileFollowingOpen" class="channel-stat-button" aria-label="View following" aria-haspopup="dialog"><strong id="profileFollowingCount">0</strong><span>Following</span></button>
-                    <div><strong id="profilePostCount">0</strong><span>Posts</span></div>
-                </div>
-                <div id="profilePrivateNotice" class="gocat-private-notice hidden" role="status"></div>
-                <div class="profile-tabs">
-                    <button class="profile-tab active" data-profile-tab="home">Home</button>
-                    <button class="profile-tab" data-profile-tab="reels">Reels</button>
-                    <button class="profile-tab" data-profile-tab="videos">Videos</button>
-                    <button class="profile-tab" data-profile-tab="posts">Posts</button>
-                </div>
-                <div id="profileHome" class="profile-content"></div>
-                <div id="profileReels" class="profile-content hidden"></div>
-                <div id="profileVideos" class="profile-content hidden"></div>
-                <div id="profilePosts" class="profile-content hidden"></div>
-            </section>
-
-            <!-- SETTINGS -->
-            <section id="page-admin" class="page-section hidden">
-                <div class="page-title-row"><div><h1>GoCat Admin</h1><p class="muted-text">Owner-only community and content management.</p></div><button class="soft-btn" id="adminRefreshBtn">Refresh</button></div>
-                <div class="settings-layout">
-                    <div class="settings-card"><h2>Community overview</h2><div class="admin-stats">
-                        <div><strong id="adminUserCount">—</strong><small>Creators</small></div>
-                        <div><strong id="adminVideoCount">—</strong><small>Videos & Reels</small></div>
-                        <div><strong id="adminPostCount">—</strong><small>Posts</small></div>
-                        <div><strong id="adminFollowerCount">—</strong><small>Real follows</small></div>
-                        <div><strong id="adminFeaturedCount">—</strong><small>Featured</small></div>
-                    </div></div>
-                    <div class="settings-card"><h2>Find a creator</h2><input id="adminUserSearch" type="search" placeholder="Search username…"><div id="adminUserList" class="admin-user-list"></div></div>
-                    <div class="settings-card"><h2>Content and profile controls</h2><p class="muted-text">As owner, you can edit public creator profiles, edit or remove public posts and videos/Reels, suspend accounts, and feature creators in discovery. Uploads from Studio publish under your own GoCat account.</p></div>
-                    <div class="settings-card"><h2>Follower display controls</h2><p class="muted-text">Use Set follower count beside any creator, including your own account, to choose the public number shown on their channel. This is a display-only setting: real follows, Follow buttons, following lists and notifications remain unchanged. Use Reset to real to return to the actual relationship count.</p></div>
-                    <div class="settings-card"><h2>Account privacy and authentic growth</h2><p class="muted-text">Passwords, login sessions, private messages and private account data remain protected. Actual follower relationships remain separately stored and are never created by changing the displayed count.</p></div>
-                </div>
-            </section>
-
-            <section id="page-settings" class="page-section hidden">
-                <div class="page-title-row">
-                    <div><h1>Settings</h1></div>
-                </div>
-                <div class="settings-layout">
-                    <div class="settings-card">
-                        <h2>Appearance</h2>
-                        <label class="settings-row">
-                            <span><strong>Theme</strong><small>Choose how GoCat looks.</small></span>
-                            <select id="settingTheme"><option value="dark">Dark</option><option value="light">Light</option></select>
-                        </label>
-                    </div>
-                    <div class="settings-card">
-                        <h2>Playback</h2>
-                        <label class="settings-row">
-                            <span><strong>Autoplay Reels</strong><small>Play the Reel you are looking at.</small></span>
-                            <input id="settingAutoplay" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Start Reels muted</strong><small>Reels begin without sound.</small></span>
-                            <input id="settingMuted" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Save watch history</strong><small>Remember what you play on this device.</small></span>
-                            <input id="settingHistory" type="checkbox">
-                        </label>
-                    </div>
-                    <div class="settings-card privacy-settings-card">
-                        <h2>Account privacy</h2>
-                        <p class="muted-text">Control who can discover your account and see your creator lists.</p>
-                        <p id="privacyGuestNote" class="privacy-guest-note">Sign in to save account privacy settings.</p>
-                        <label class="settings-row">
-                            <span><strong>Private account</strong><small>Only approved followers can see your private videos, Reels, posts and Stories.</small></span>
-                            <input id="settingPrivateAccount" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Account discoverable</strong><small>Allow your channel to appear in GoCat creator search and suggestions.</small></span>
-                            <input id="settingDiscoverable" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Show your followers</strong><small>Let people open your followers list and see its count.</small></span>
-                            <input id="settingShowFollowers" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Show who you follow</strong><small>Let people open your following list and see its count.</small></span>
-                            <input id="settingShowFollowing" type="checkbox">
-                        </label>
-                    </div>
-                    <div class="settings-card privacy-settings-card">
-                        <h2>Interactions and messages</h2>
-                        <label class="settings-row">
-                            <span><strong>Who can message you?</strong><small>Choose who may start a GoCat chat with you.</small></span>
-                            <select id="settingMessagePrivacy">
-                                <option value="everyone">Everyone</option>
-                                <option value="followers">People you follow</option>
-                                <option value="mutuals">Mutual followers</option>
-                                <option value="nobody">No one</option>
-                            </select>
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Who can comment?</strong><small>Apply this rule to your videos, Reels and posts.</small></span>
-                            <select id="settingCommentPrivacy">
-                                <option value="everyone">Everyone</option>
-                                <option value="followers">Your followers</option>
-                                <option value="nobody">No one</option>
-                            </select>
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Show activity status</strong><small>Let chat contacts see when you are online.</small></span>
-                            <input id="settingActivityStatus" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Read receipts</strong><small>Let message senders know when you have read their messages.</small></span>
-                            <input id="settingReadReceipts" type="checkbox">
-                        </label>
-                    </div>
-                    <div class="settings-card privacy-settings-card gocat-voice-settings-card">
-                        <div class="gocat-voice-settings-heading">
-                            <span class="gocat-voice-settings-icon" aria-hidden="true">☎</span>
-                            <div><h2>Voice &amp; calls</h2><p>Manage who can call you and how voice calls behave on this device.</p></div>
-                        </div>
-                        <p id="voiceSettingsGuestNote" class="privacy-guest-note">Sign in to change who can call you. Device preferences can still be saved here.</p>
-                         <button id="gocatSettingsEnableCallAlerts" class="gocat-call-alert-btn" type="button"><span aria-hidden="true">♧</span><span>Enable call alerts</span></button>
-                         <p id="gocatCallAlertHelp" class="gocat-call-alert-help" role="status" aria-live="polite">Tap Enable call alerts, then choose Allow in the browser notification prompt.</p>
-                        <label class="settings-row">
-                            <span><strong>Who can call you?</strong><small>Both people must allow calls. Start from any one-to-one chat.</small></span>
-                            <select id="settingVoiceCallPrivacy">
-                                <option value="everyone">Everyone</option>
-                                <option value="followers">People I follow</option>
-                                <option value="mutuals">Mutual followers</option>
-                                <option value="nobody">No one</option>
-                            </select>
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Incoming-call sound</strong><small>Play a short alert when GoCat is open and someone calls.</small></span>
-                            <input id="settingVoiceCallSound" type="checkbox">
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Start calls muted</strong><small>Keep your microphone off until you unmute it during a call.</small></span>
-                            <input id="settingVoiceCallMuteMic" type="checkbox">
-                        </label>
-                        <p class="gocat-voice-settings-note">GoCat only asks for microphone access when you start or accept a call. You can also revoke microphone permission in your browser settings.</p>
-                    </div>
-                    <div class="settings-card privacy-settings-card gocat-voice-settings-card">
-                        <div class="gocat-voice-settings-heading">
-                            <span class="gocat-voice-settings-icon" aria-hidden="true">🎙</span>
-                            <div><h2>Voice messages</h2><p>Choose who can send you voice notes and how you prefer to hear them.</p></div>
-                        </div>
-                        <p id="voiceMessageSettingsGuestNote" class="privacy-guest-note">Sign in to change who can send you voice messages. Playback speed is saved on this device.</p>
-                        <label class="settings-row">
-                            <span><strong>Who can send voice messages?</strong><small>Applies to voice notes in direct and group chats.</small></span>
-                            <select id="settingVoiceMessagePrivacy">
-                                <option value="everyone">Everyone</option>
-                                <option value="followers">People who follow you</option>
-                                <option value="mutuals">Mutual followers</option>
-                                <option value="nobody">Nobody</option>
-                            </select>
-                        </label>
-                        <label class="settings-row">
-                            <span><strong>Voice-message playback speed</strong><small>Set the default speed for voice notes in chats.</small></span>
-                            <select id="settingVoiceMessagePlaybackRate">
-                                <option value="1">1× Normal</option>
-                                <option value="1.25">1.25×</option>
-                                <option value="1.5">1.5×</option>
-                                <option value="2">2×</option>
-                            </select>
-                        </label>
-                        <p class="gocat-voice-settings-note">Microphone access is requested only when you start recording. You can also revoke it in your browser settings.</p>
-                    </div>
-                    <div class="settings-card privacy-settings-card">
-                        <h2>Content audience</h2>
-                        <p class="muted-text">This is the default audience for new videos, Reels and posts. You can still change the audience each time you publish.</p>
-                        <label class="settings-row">
-                            <span><strong>Default audience</strong><small>Choose who can see new content unless you change it while publishing.</small></span>
-                            <select id="settingDefaultVideoVisibility">
-                                <option value="public">Everyone</option>
-                                <option value="followers">Followers</option>
-                                <option value="private">Only me</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div id="settingsFollowRequestsCard" class="settings-card privacy-settings-card">
-                        <h2>Follow requests</h2>
-                        <p class="muted-text">Approve or decline people who want to follow your private account.</p>
-                        <div id="settingsFollowRequestsList" class="privacy-requests-list">
-                            <p class="privacy-request-empty">Your follow requests will appear here.</p>
-                        </div>
-                    </div>
-                    <div class="settings-card">
-                        <h2>Keyboard shortcuts</h2>
-                        <div class="shortcut-list">
-                            <span><kbd>/</kbd> or <kbd>Ctrl</kbd> + <kbd>K</kbd><small>Focus search</small></span>
-                            <span><kbd>Space</kbd> or <kbd>K</kbd><small>Play / pause video</small></span>
-                            <span><kbd>M</kbd><small>Mute / unmute Reels</small></span>
-                            <span><kbd>J</kbd> / <kbd>L</kbd><small>Seek backward / forward 10 seconds</small></span>
-                            <span><kbd>↑</kbd> / <kbd>↓</kbd><small>Adjust volume</small></span>
-                        </div>
-                    </div>
-                    <div class="settings-card">
-                        <h2>Data on this device</h2>
-                        <p class="muted-text">Watch history and notifications are stored in this browser only.</p>
-                        <div class="btn-row">
-                            <button id="settingsClearHistory" class="danger-outline-btn">Clear watch history</button>
-                            <button id="resetSettingsBtn" class="soft-btn">Reset preferences</button>
-                        </div>
-                    </div>
-                    <div class="settings-card">
-                        <h2>Account</h2>
-                        <div class="account-summary">
-                            <div id="settingsAvatar" class="avatar">G</div>
-                            <div><strong id="settingsUsername">Creator</strong><p id="settingsEmail" class="muted-text"></p></div>
-                        </div>
-                        <button id="settingsLogout" class="danger-outline-btn">Sign out</button>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-
-        <div id="storyComposer" class="story-modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="storyComposerTitle">
-            <section class="story-composer-card">
-                <div class="story-composer-heading">
-                    <div><h2 id="storyComposerTitle">Create a story</h2><p>Your story disappears from GoCat after 24 hours.</p></div>
-                    <button class="icon-btn" type="button" data-story-composer-close aria-label="Close story composer">×</button>
-                </div>
-                <form id="storyUploadForm" class="story-composer-form">
-                    <div id="storyUploadPreview" class="story-upload-preview"><span>Choose an image or short video to preview it here.</span></div>
-                    <label class="story-file-picker">Choose photo or video
-                        <input id="storyMediaFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required>
-                    </label>
-                    <textarea id="storyCaption" maxlength="180" placeholder="Add a caption (optional)…"></textarea>
-                    <div class="story-composer-actions">
-                        <span class="story-composer-note">JPG, PNG, WebP, MP4 or WebM · Up to 25 MB</span>
-                        <button id="storyPublishBtn" class="primary-btn" type="submit">Share story</button>
-                    </div>
-                </form>
-            </section>
-        </div>
-
-        <div id="storyViewer" class="story-modal story-viewer hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Story viewer">
-            <section class="story-viewer-card">
-                <div class="story-viewer-top">
-                    <div class="story-viewer-user"><strong id="storyViewerName">Creator</strong><small id="storyViewerTime">Just now</small></div>
-                    <div class="story-viewer-actions">
-                        <button id="storyDeleteBtn" class="hidden" type="button" aria-label="Delete your story">Delete</button>
-                        <button type="button" data-story-close aria-label="Close story viewer">×</button>
-                    </div>
-                </div>
-                <div id="storyViewerStage" class="story-viewer-stage"></div>
-                <div class="story-viewer-nav">
-                    <button id="storyPreviousBtn" type="button" disabled>Previous</button>
-                    <button id="storyNextBtn" type="button">Next</button>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <nav id="mobileNav" class="mobile-nav" aria-label="Primary navigation">
-        <button type="button" class="mobile-nav-btn active" data-page="home" aria-label="Home"><i data-icon="home"></i><small>Home</small></button>
-        <button type="button" class="mobile-nav-btn" data-page="reels" aria-label="Reels"><i data-icon="shorts"></i><small>Reels</small></button>
-        <button type="button" class="mobile-nav-btn mobile-nav-create" data-open-upload="video" aria-label="Create a video"><i data-icon="plus"></i><small>Create</small></button>
-        <button type="button" class="mobile-nav-btn" data-page="explore" aria-label="Explore"><i data-icon="compass"></i><small>Explore</small></button>
-        <button type="button" class="mobile-nav-btn" data-page="profile" aria-label="Your channel"><i data-icon="user"></i><small>Profile</small></button>
-    </nav>
-</div>
-
-<!-- UPLOAD MODAL -->
-<div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="uploadModal"></div>
-    <div class="modal-card upload-modal-card">
-        <div class="modal-heading">
-            <div>
-                <h2 id="uploadTitle">Upload video</h2>
-                <p id="uploadDescription">Publish a video to your GoCat channel.</p>
-            </div>
-            <button class="icon-btn" type="button" data-close="uploadModal" aria-label="Close"><i data-icon="close"></i></button>
-        </div>
-
-        <div class="upload-mode-tabs">
-            <button type="button" class="upload-mode-btn active" data-upload-mode="video">Video</button>
-            <button type="button" class="upload-mode-btn" data-upload-mode="short">Reel</button>
-        </div>
-
-        <label id="videoDropArea" class="upload-dropzone">
-            <input id="videoFile" type="file" accept="video/*" hidden>
-            <span class="dropzone-icon"><i data-icon="upload"></i></span>
-            <strong>Select a video file</strong>
-            <small>MP4, MOV or WebM. Up to 500 MB and 20 minutes, subject to storage limits.</small>
-            <span id="selectedVideoName" class="selected-file"></span>
-        </label>
-
-        <form id="uploadForm">
-            <div class="upload-main-fields">
-                <label class="field">Title
-                    <input id="videoTitle" maxlength="100" placeholder="Add a clear title" required>
-                </label>
-                <label class="field">Description
-                    <textarea id="videoDescription" maxlength="1000" rows="4" placeholder="Tell viewers about this video"></textarea>
-                </label>
-                <label class="field">Topic
-                    <select id="videoTopic">
-                        <option>Gaming</option><option>Technology</option><option>Education</option>
-                        <option>Sports</option><option>Music</option><option>Art</option>
-                        <option>Cooking</option><option>School</option><option>Entertainment</option>
-                        <option selected>Other</option>
-                    </select>
-                </label>
-                <label class="field">Who can watch this video?
-                    <select id="videoVisibility">
-                        <option value="public">Everyone</option>
-                        <option value="followers">Followers</option>
-                        <option value="private">Only me</option>
-                    </select>
-                </label>
-            </div>
-
-            <section id="gocatThumbnailPicker" class="gocat-thumbnail-picker" hidden>
-                <div class="gocat-thumbnail-picker-heading">
-                    <div><strong>Choose your video cover</strong><small>Pick the exact frame viewers see before they play</small></div>
-                    <span id="gocatThumbnailPickerStatus">Waiting for a video</span>
-                </div>
-                <div class="gocat-thumbnail-picker-preview">
-                    <img id="gocatThumbnailPickerImage" alt="Selected video cover preview" hidden>
-                    <span id="gocatThumbnailPickerPlaceholder">Your cover preview will appear here</span>
-                </div>
-                <label class="gocat-thumbnail-picker-range">Cover frame
-                    <input id="gocatThumbnailPickerRange" type="range" min="0" max="100" step="1" value="15" disabled>
-                    <small id="gocatThumbnailPickerTime">Choose a video to select a frame.</small>
-                </label>
-            </section>
-
-            <div id="uploadProgress" class="upload-progress hidden"><div id="uploadProgressBar"></div></div>
-            <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
-
-            <button id="publishVideoBtn" class="primary-btn full-btn" type="submit">Publish video</button>
-        </form>
-    </div>
-</div>
-
-<!-- SHORTS EDITOR -->
-<div id="editorModal" class="modal editor-modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="editorModal"></div>
-    <div class="editor-window">
-        <div class="editor-topbar">
-            <div class="editor-brand"><span class="brand-symbol"><svg viewBox="0 0 32 32"><use href="#logo"/></svg></span><div><strong>GoCat Studio</strong><small>Reels editor</small></div></div>
-            <div class="editor-top-actions">
-                <span id="editorProjectStatus">Untitled project</span>
-                <button class="soft-btn" id="editorCloseBtn">Close</button>
-            </div>
-        </div>
-
-        <div class="editor-workspace">
-            <aside class="editor-tools">
-                <button class="editor-tool active" data-editor-tab="trim"><i data-icon="scissors"></i><small>Trim</small></button>
-                <button class="editor-tool" data-editor-tab="effects"><i data-icon="effects"></i><small>Effects</small></button>
-                <button class="editor-tool" data-editor-tab="text"><i data-icon="text"></i><small>Text</small></button>
-                <button class="editor-tool" data-editor-tab="audio"><i data-icon="music"></i><small>Audio</small></button>
-                <button class="editor-tool" data-editor-tab="canvas"><i data-icon="crop"></i><small>Canvas</small></button>
+      <div class="hero-product" aria-label="GoCat product preview">
+        <div class="product-orbit orbit-a"></div>
+        <div class="product-orbit orbit-b"></div>
+        <div class="product-window">
+          <div class="product-window-bar">
+            <div class="window-dots"><i></i><i></i><i></i></div>
+            <span>GOCAT / DISCOVER</span>
+            <span class="window-status">LIVE PREVIEW</span>
+          </div>
+          <div class="product-layout">
+            <aside class="product-sidebar">
+              <div class="product-mini-brand"><img src="/gocat-logo.svg" alt=""><b>GoCat</b></div>
+              <div class="mini-nav active"><span class="mini-icon">⌂</span>Home</div>
+              <div class="mini-nav"><span class="mini-icon">▣</span>Reels</div>
+              <div class="mini-nav"><span class="mini-icon">⌕</span>Explore</div>
+              <div class="mini-nav"><span class="mini-icon">◈</span>Communities</div>
+              <div class="mini-nav"><span class="mini-icon">▤</span>Studio</div>
+              <div class="mini-sidebar-bottom"><i></i><span>Creator space</span></div>
             </aside>
-
-            <div class="editor-preview-area">
-                <div class="editor-preview-toolbar">
-                    <span>Preview</span>
-                    <button id="editorPreviewPlay" class="icon-btn">▶</button>
-                    <span id="editorTimecode">00:00 / 00:00</span>
-                </div>
-                <div class="editor-stage">
-                    <video id="reelPreview" playsinline preload="metadata"></video>
-                    <div id="editorOverlayPreview" class="editor-overlay-preview">
-                        <div id="previewSticker"></div>
-                        <div id="previewTextOne"></div>
-                        <div id="previewTextTwo"></div>
-                    </div>
-                </div>
-                <div class="editor-preview-bottom"><span>Live preview</span><span id="previewResolution">720 × 1280</span></div>
+            <div class="product-feed">
+              <div class="product-feed-header">
+                <div><small>YOUR NEXT DISCOVERY</small><b>Explore GoCat</b></div>
+                <div class="product-avatar">G</div>
+              </div>
+              <div class="preview-featured">
+                <div class="featured-art"><span>FEATURED / 01</span><div class="featured-shape"></div><b>Make something<br>worth sharing.</b></div>
+                <div class="featured-caption"><span>CREATOR SPOTLIGHT</span><b>Ideas move here.</b><small>Videos, stories and people worth discovering.</small></div>
+              </div>
+              <div class="preview-row-heading"><b>Explore formats</b><span>VIEW ALL</span></div>
+              <div class="preview-format-grid">
+                <div class="format-tile tile-video"><i></i><b>Videos</b><small>Watch in depth</small></div>
+                <div class="format-tile tile-reels"><i></i><b>Reels</b><small>Quick discoveries</small></div>
+                <div class="format-tile tile-community"><i></i><b>Communities</b><small>Find your people</small></div>
+              </div>
+              <div class="preview-feed-line"><i></i><span></span><span></span></div>
             </div>
-
-            <aside class="editor-properties">
-                <div class="editor-panel" data-editor-panel="trim">
-                    <h3>Trim and timing</h3>
-                    <p>Choose the section of your clip.</p>
-                    <label>Start time (seconds)<input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
-                    <label>End time (seconds)<input id="trimEnd" type="number" min="0" step="0.1"></label>
-                    <label>Playback speed
-                        <select id="reelSpeed">
-                            <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
-                            <option value="1" selected>1×</option><option value="1.25">1.25×</option>
-                            <option value="1.5">1.5×</option><option value="2">2×</option>
-                        </select>
-                    </label>
-                </div>
-
-                <div class="editor-panel hidden" data-editor-panel="effects">
-                    <h3>Visual effects</h3>
-                    <label class="editor-filter-label">Filter
-                        <select id="reelFilter" class="editor-filter-native" aria-label="Choose a video filter">
-                            <option value="none">Original</option><option value="warm">Warm</option>
-                            <option value="cool">Cool</option><option value="mono">Black and white</option>
-                            <option value="vivid">Vivid</option><option value="cinema">Cinema</option>
-                            <option value="fade">Soft fade</option>
-                        </select>
-                    </label>
-                    <div class="editor-filter-grid" role="group" aria-label="Filter previews">
-                        <button class="editor-filter-choice active" type="button" data-editor-filter="none" aria-pressed="true"><span class="editor-filter-swatch" data-filter-preview="none"></span><small>Original</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="warm" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="warm"></span><small>Warm</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="cool" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="cool"></span><small>Cool</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="mono" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="mono"></span><small>Mono</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="vivid" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="vivid"></span><small>Vivid</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="cinema" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="cinema"></span><small>Cinema</small></button>
-                        <button class="editor-filter-choice" type="button" data-editor-filter="fade" aria-pressed="false"><span class="editor-filter-swatch" data-filter-preview="fade"></span><small>Soft fade</small></button>
-                    </div>
-                    <label>Brightness<input id="reelBrightness" type="range" min="50" max="160" value="100"><output id="brightnessValue">100%</output></label>
-                    <label>Contrast<input id="reelContrast" type="range" min="50" max="160" value="100"><output id="contrastValue">100%</output></label>
-                    <label>Saturation<input id="reelSaturation" type="range" min="0" max="200" value="100"><output id="saturationValue">100%</output></label>
-                    <label>Blur<input id="reelBlur" type="range" min="0" max="8" value="0"><output id="blurValue">0px</output></label>
-                </div>
-
-                <div class="editor-panel hidden" data-editor-panel="text">
-                    <h3>Text layers</h3>
-                    <label>Main text<input id="reelOverlayText" maxlength="80" placeholder="Add your title"></label>
-                    <label>Secondary text<input id="reelOverlayTextTwo" maxlength="100" placeholder="Add a subtitle"></label>
-                    <label>Text position
-                        <select id="reelTextPosition">
-                            <option value="top">Top</option><option value="middle">Middle</option>
-                            <option value="bottom" selected>Bottom</option>
-                        </select>
-                    </label>
-                    <label>Text size<input id="reelTextSize" type="range" min="20" max="80" value="42"></label>
-                    <label>Text color<input id="reelTextColor" type="color" value="#ffffff"></label>
-                    <label>Sticker
-                        <select id="reelSticker">
-                            <option value="">None</option><option value="★">Star</option>
-                            <option value="⚡">Lightning</option><option value="🔥">Fire</option>
-                            <option value="♥">Heart</option><option value="✓">Check</option>
-                        </select>
-                    </label>
-                </div>
-
-                <div class="editor-panel hidden" data-editor-panel="audio">
-                    <h3>Audio</h3>
-                    <label>Original video volume<input id="reelVolume" type="range" min="0" max="100" value="100"></label>
-                    <label>Background music<input id="musicFile" type="file" accept="audio/*"></label>
-                    <p id="musicFileName" class="muted-text"></p>
-                    <label>Music volume<input id="musicVolume" type="range" min="0" max="100" value="40"></label>
-                    <label>Music fade in<input id="musicFadeIn" type="range" min="0" max="5" value="0"></label>
-                    <label>Music fade out<input id="musicFadeOut" type="range" min="0" max="5" value="0"></label>
-                    <button id="removeMusicBtn" class="soft-btn" type="button">Remove music</button>
-                </div>
-
-                <div class="editor-panel hidden" data-editor-panel="canvas">
-                    <h3>Canvas and framing</h3>
-                    <label>Aspect ratio
-                        <select id="reelFraming">
-                            <option value="cover">9:16 Vertical</option>
-                            <option value="square">1:1 Square</option>
-                            <option value="landscape">16:9 Landscape</option>
-                            <option value="portrait4x5">4:5 Portrait</option>
-                            <option value="contain">Fit original</option>
-                        </select>
-                    </label>
-                    <label>Rotation
-                        <select id="reelRotation">
-                            <option value="0">0°</option><option value="90">90°</option>
-                            <option value="180">180°</option><option value="270">270°</option>
-                        </select>
-                    </label>
-                    <label>Export resolution
-                        <select id="reelResolution">
-                            <option value="720">720p, faster</option><option value="1080">1080p, higher quality</option>
-                        </select>
-                    </label>
-                    <label>Frame rate
-                        <select id="reelFrameRate">
-                            <option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option>
-                        </select>
-                    </label>
-                    <label>Export quality
-                        <select id="reelExportQuality">
-                            <option value="compact" selected>Compact · smaller file</option>
-                            <option value="high">High detail · larger file</option>
-                        </select>
-                    </label>
-                    <small class="muted-text">Compact exports use a lower video bitrate to save storage and data. Your original clip stays unchanged.</small>
-                </div>
-            </aside>
+          </div>
         </div>
-
-        <div class="editor-timeline">
-            <div class="timeline-header"><strong>Timeline</strong><span id="timelineDuration">00:00</span></div>
-            <div class="timeline-track">
-                <div class="timeline-clip">
-                    <span class="timeline-clip-label">Video clip</span>
-                    <div id="timelinePlayhead" class="timeline-playhead"></div>
-                </div>
-            </div>
-            <div class="timeline-controls">
-                <label>Start<input id="trimStartRange" type="range" min="0" max="100" value="0"></label>
-                <label>End<input id="trimEndRange" type="range" min="0" max="100" value="100"></label>
-            </div>
-        </div>
-
-        <div class="editor-export-bar">
-            <div><strong>Ready to export?</strong><p id="editorStatus">Select a video and adjust your edits.</p></div>
-            <button id="exportReelBtn" class="primary-btn">Export Reel</button>
-        </div>
+        <div class="floating-note note-top"><span class="note-mark"></span><div><b>One creator space</b><small>Across every format</small></div></div>
+        <div class="floating-note note-bottom"><span class="note-ring"></span><div><b>Built to explore</b><small>Videos · Reels · Communities</small></div></div>
+      </div>
     </div>
-</div>
+    <div class="hero-bottomline"><span>YOUR SPACE TO WATCH, SHARE AND GROW</span><span>GOCAT — 2026</span></div>
+  </section>
 
-<!-- COMMENTS -->
-<div id="commentsModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="commentsModal"></div>
-    <div class="modal-card">
-        <div class="modal-heading">
-            <h2 id="commentsModalTitle">Comments</h2>
-            <button class="icon-btn" data-close="commentsModal" aria-label="Close"><i data-icon="close"></i></button>
-        </div>
-        <div id="commentsList" class="comments-list"></div>
-        <div id="commentGuestPrompt" class="guest-action-prompt hidden">
-            <p>Sign in to comment or reply.</p><button class="primary-btn" type="button" data-login-trigger>Sign in</button>
-        </div>
-        <form id="commentForm" class="comment-compose">
-            <div id="commentReplyingTo" class="comment-replying"></div>
-            <input id="commentInput" maxlength="500" placeholder="Add a comment" required>
-            <button class="primary-btn" type="submit">Post</button>
-        </form>
+  <section class="experience-section section-pad" id="experience">
+    <div class="section-heading">
+      <div><div class="eyebrow"><span class="eyebrow-line"></span> THE GOCAT EXPERIENCE</div><h2>More than a place to scroll.</h2></div>
+      <p>Different ways to express yourself, discover new perspectives, and stay connected to the communities that matter.</p>
     </div>
-</div>
-
-<!-- FOLLOWERS AND FOLLOWING -->
-<div id="followListModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="followListTitle">
-    <div class="modal-backdrop" data-close="followListModal"></div>
-    <div class="modal-card follow-list-modal">
-        <div class="modal-heading">
-            <div>
-                <h2 id="followListTitle">Followers</h2>
-                <p id="followListSubtitle" class="muted-text">GoCat creators</p>
-            </div>
-            <button class="icon-btn" type="button" data-close="followListModal" aria-label="Close followers list"><i data-icon="close"></i></button>
-        </div>
-        <input id="followListSearch" class="follow-list-search" type="search" placeholder="Search creators…" aria-label="Search this list" autocomplete="off">
-        <div id="followListBody" class="follow-list-body" aria-live="polite"></div>
+    <div class="experience-grid">
+      <article class="experience-card card-video"><div class="card-index">01 / WATCH</div><div class="card-art art-cinema"><span class="art-label">GO BEYOND THE FEED</span><div class="art-circle"></div><b>Videos</b></div><div class="experience-card-copy"><h3>Go deeper with video.</h3><p>Explore creator channels and videos made to hold your attention.</p></div></article>
+      <article class="experience-card card-reels"><div class="card-index">02 / DISCOVER</div><div class="card-art art-motion"><span class="art-label">A NEW POINT OF VIEW</span><div class="art-ribbon"></div><b>Reels</b></div><div class="experience-card-copy"><h3>Find your next favorite.</h3><p>Short-form ideas, moments, and perspectives from creators.</p></div></article>
+      <article class="experience-card card-posts"><div class="card-index">03 / SHARE</div><div class="card-art art-notes"><span class="art-label">MAKE IT YOURS</span><div class="art-lines"></div><b>Posts & Stories</b></div><div class="experience-card-copy"><h3>Share the moments in between.</h3><p>Publish updates, photos, and 24-hour Stories with your audience.</p></div></article>
+      <article class="experience-card card-community"><div class="card-index">04 / CONNECT</div><div class="card-art art-network"><span class="art-label">BETTER TOGETHER</span><div class="network-nodes"></div><b>Communities</b></div><div class="experience-card-copy"><h3>Find people who get it.</h3><p>Explore topic-based spaces and take part in conversations.</p></div></article>
     </div>
-</div>
+  </section>
 
-<!-- EDIT PROFILE -->
-<div id="editProfileModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="editProfileModal"></div>
-    <div class="modal-card">
-        <div class="modal-heading">
-            <h2>Edit channel</h2>
-            <button class="icon-btn" data-close="editProfileModal" aria-label="Close"><i data-icon="close"></i></button>
+  <section class="creator-section section-pad" id="creators">
+    <div class="creator-visual">
+      <div class="creator-panel">
+        <div class="creator-panel-head"><span>GOCAT STUDIO</span><span>CREATOR WORKSPACE</span></div>
+        <div class="creator-stage">
+          <div class="stage-preview"><div class="stage-image"></div><span>PREVIEW / 00:18</span></div>
+          <div class="stage-controls"><i></i><i></i><i></i><b>EDIT YOUR STORY</b></div>
+          <div class="stage-timeline"><span></span><span></span><span></span><span></span></div>
         </div>
-        <form id="editProfileForm" class="upload-main-fields">
-            <label class="field">Full name
-                <input id="editFullName" maxlength="80" autocomplete="name" placeholder="Your full name">
-            </label>
-            <label class="field">Username
-                <input id="editUsername" minlength="3" maxlength="20" required>
-            </label>
-            <label class="field">Profile picture
-                <input id="editAvatarFile" type="file" accept="image/jpeg,image/png,image/webp">
-                <small id="editAvatarName" class="muted-text">Choose a JPG, PNG or WebP image under 2 MB.</small>
-            </label>
-            <label class="field">Channel description
-                <textarea id="editBio" maxlength="250" rows="4"></textarea>
-            </label>
-            <label class="field">Channel theme
-                <select id="editChannelTheme">
-                    <option value="emerald">Emerald green</option>
-                    <option value="ocean">Ocean blue</option>
-                    <option value="sunset">Sunset orange</option>
-                    <option value="violet">Violet glow</option>
-                    <option value="slate">Midnight slate</option>
-                </select>
-                <small class="muted-text">Choose a colour style for your public creator channel.</small>
-            </label>
-            <button class="primary-btn full-btn" type="submit">Save changes</button>
-        </form>
+        <div class="creator-panel-foot"><span>CREATE</span><span>EDIT</span><span>SHARE</span></div>
+      </div>
     </div>
-</div>
+    <div class="creator-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span> FOR THE PEOPLE WHO MAKE</div>
+      <h2>Your ideas.<br><span>Your own space.</span></h2>
+      <p>GoCat brings your creator presence closer together: channel content, short videos, updates, and community—all from one browser-based workspace.</p>
+      <div class="creator-points">
+        <div><span>01</span><p><b>Build your channel</b><small>Give your content a home and let people discover your work.</small></p></div>
+        <div><span>02</span><p><b>Create across formats</b><small>Bring videos, Reels, posts, and Stories into one experience.</small></p></div>
+        <div><span>03</span><p><b>Grow with community</b><small>Connect with people who care about the topics you create around.</small></p></div>
+      </div>
+      <a href="/app.html" class="text-link">Explore the creator experience <span>→</span></a>
+    </div>
+  </section>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section class="community-section section-pad" id="communities">
+    <div class="community-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span> BUILT AROUND PEOPLE</div>
+      <h2>Find your corner<br>of the internet.</h2>
+      <p>From shared interests to creator conversations, GoCat is designed to make discovery feel more personal and communities easier to find.</p>
+      <a href="/app.html" class="text-link">Explore GoCat in your browser <span>→</span></a>
+    </div>
+    <div class="community-visual" aria-hidden="true">
+      <div class="community-grid-back"></div>
+      <div class="community-card community-main"><small>COMMUNITY / DISCOVER</small><b>Ideas bring<br>people together.</b><span>EXPLORE TOPICS ↗</span></div>
+      <div class="community-card community-float"><span class="community-symbol">G</span><div><b>Find your people.</b><small>Make space for what you love.</small></div></div>
+      <div class="community-card community-tag"><span>CREATE</span><span>CONNECT</span><span>SHARE</span></div>
+    </div>
+  </section>
 
+  <section class="install-section section-pad" id="install">
+    <div class="install-panel">
+      <div class="install-panel-grid"></div>
+      <div class="install-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> TAKE GOCAT WITH YOU</div>
+        <h2>Make GoCat<br><span>part of your home screen.</span></h2>
+        <p>Install the GoCat web app for a focused, full-screen experience. Your account and creator space stay connected across supported devices.</p>
+        <div class="install-panel-actions">
+          <button class="site-btn site-btn-primary site-btn-large" type="button" data-install>Install GoCat <span aria-hidden="true">↗</span></button>
+          <a href="/app.html" class="site-btn site-btn-outline site-btn-large">Continue in browser</a>
+        </div>
+        <p class="install-note install-note-bottom" id="installNoteFooter" role="status" aria-live="polite">Available as an installable web app on supported browsers and devices.</p>
+      </div>
+      <div class="install-mark">
+        <div class="install-mark-glow"></div>
+        <img src="/gocat-logo.svg" alt="GoCat" width="108" height="108">
+        <span>GOCAT</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a class="site-brand footer-brand" href="/"><img src="/gocat-logo.svg" width="32" height="32" alt=""><span>GoCat</span></a>
+  <span>DISCOVER · CREATE · CONNECT</span>
+  <a href="/app.html">Open web preview</a>
+  <small>© 2026 GoCat</small>
+</footer>
 </body>
 </html>
