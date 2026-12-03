@@ -131,6 +131,7 @@ const db = window.supabase?.createClient
 /* ---------- 02 STATE ---------- */
 
 let currentUser = null, currentProfile = null, isGoCatAdmin = false;
+let pendingVerificationEmail = "";
 let currentProfileUserId = null, currentCommentVideoId = null, currentCommentPostId = null, currentCommentParentId = null, currentChatUserId = null;
 let followListProfileId = null, followListKind = "followers";
 let followRequests = [];
@@ -280,10 +281,11 @@ function getCurrentAccountName() {
     const metadata = currentUser?.user_metadata || {};
     const emailName = String(currentUser?.email || "").split("@")[0].replace(/[._-]+/g, " ");
     const candidates = [
-        currentProfile?.username,
-        metadata.username,
+        currentProfile?.full_name,
         metadata.full_name,
         metadata.name,
+        currentProfile?.username,
+        metadata.username,
         emailName
     ];
     const name = candidates.find(value => typeof value === "string" && value.trim());
@@ -463,14 +465,34 @@ applySettings();
 
 /* ---------- 06 AUTHENTICATION ---------- */
 
-function openLoginScreen(message = "") {
+const GOCAT_AUTH_REDIRECT_URL = "https://gocat.vercel.app/";
+
+function isValidGoCatDateOfBirth(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date <= today;
+}
+
+function isGoCatStrongPassword(value) {
+    return typeof value === "string" && value.length >= 8 &&
+        /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
+}
+
+function openLoginScreen(message = "", success = false) {
     $("app")?.classList.remove("hidden");
     $("authScreen")?.classList.remove("hidden");
     $("loginForm")?.classList.remove("hidden");
     $("registerForm")?.classList.add("hidden");
+    $("resetPasswordForm")?.classList.add("hidden");
+    $("resendSignupEmailBtn")?.classList.toggle("hidden", !pendingVerificationEmail);
     if ($("authTitle")) $("authTitle").textContent = "Welcome back";
-    if ($("authSubtitle")) $("authSubtitle").textContent = "Sign in to like, follow, comment, post and chat.";
-    showAuthMessage(message);
+    if ($("authSubtitle")) $("authSubtitle").textContent = "Log in to your GoCat account.";
+    showAuthMessage(message, success);
     setTimeout(() => $("loginEmail")?.focus(), 60);
 }
 
@@ -479,10 +501,30 @@ function openRegisterScreen() {
     $("authScreen")?.classList.remove("hidden");
     $("loginForm")?.classList.add("hidden");
     $("registerForm")?.classList.remove("hidden");
-    if ($("authTitle")) $("authTitle").textContent = "Create your account";
-    if ($("authSubtitle")) $("authSubtitle").textContent = "Join the GoCat creator community.";
+    $("resetPasswordForm")?.classList.add("hidden");
+    $("resendSignupEmailBtn")?.classList.add("hidden");
+    if ($("authTitle")) $("authTitle").textContent = "Join GoCat";
+    if ($("authSubtitle")) $("authSubtitle").textContent = "Create your account and find your community.";
     showAuthMessage("");
-    setTimeout(() => $("registerUsername")?.focus(), 60);
+    const dob = $("registerDob");
+    if (dob) {
+        const today = new Date();
+        dob.max = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
+    }
+    setTimeout(() => $("registerFullName")?.focus(), 60);
+}
+
+function openPasswordResetScreen() {
+    $("app")?.classList.remove("hidden");
+    $("authScreen")?.classList.remove("hidden");
+    $("loginForm")?.classList.add("hidden");
+    $("registerForm")?.classList.add("hidden");
+    $("resetPasswordForm")?.classList.remove("hidden");
+    $("resendSignupEmailBtn")?.classList.add("hidden");
+    if ($("authTitle")) $("authTitle").textContent = "Choose a new password";
+    if ($("authSubtitle")) $("authSubtitle").textContent = "Create a new password for your GoCat account.";
+    showAuthMessage("");
+    setTimeout(() => $("resetPassword")?.focus(), 60);
 }
 
 function closeAuthModal() {
@@ -492,7 +534,7 @@ function closeAuthModal() {
 
 function requireAuth(action = "continue") {
     if (currentUser) return true;
-    openLoginScreen("Sign in to " + action + ".");
+    openLoginScreen("Log in to " + action + ".");
     return false;
 }
 
@@ -503,39 +545,89 @@ function openApp() {
 }
 
 listen("showRegister", "click", openRegisterScreen);
-listen("showLogin", "click", openLoginScreen);
+listen("showLogin", "click", () => openLoginScreen());
+listen("resetBackToLogin", "click", () => openLoginScreen());
 listen("authCloseBtn", "click", closeAuthModal);
 listen("continueGuestBtn", "click", closeAuthModal);
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuthModal));
 listen("sidebarSignInBtn", "click", () => openLoginScreen());
 document.addEventListener("click", event => {
     if (event.target.closest("[data-login-trigger]")) openLoginScreen();
+    const toggle = event.target.closest("[data-password-toggle]");
+    if (toggle) {
+        const input = $(toggle.dataset.passwordToggle);
+        if (input) {
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            toggle.textContent = reveal ? "Hide" : "Show";
+            toggle.setAttribute("aria-pressed", String(reveal));
+        }
+    }
 });
 
 listen("loginForm", "submit", async function (event) {
     event.preventDefault();
-
-    const email = $("loginEmail")?.value.trim() || "";
+    const email = $("loginEmail")?.value.trim().toLowerCase() || "";
     const password = $("loginPassword")?.value || "";
     const button = this.querySelector('button[type="submit"]');
-
-    if (button) { button.disabled = true; button.textContent = "Signing in..."; }
-
+    if (!email || !password) return showAuthMessage("Enter your email address and password.");
+    if (button) { button.disabled = true; button.textContent = "Logging in..."; }
     try {
         if (!db) throw new Error("Supabase did not load. Refresh the page.");
-
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-
+        pendingVerificationEmail = "";
         currentUser = data.user;
         await startGoCat();
-
     } catch (error) {
         console.error("Login error:", error);
-        showAuthMessage(error.message || "Login failed.");
-
+        if (/email not confirmed|confirm your email/i.test(error.message || "")) {
+            pendingVerificationEmail = email;
+            showAuthMessage("Please confirm your email address first. Check your inbox or spam folder, then use Resend confirmation email.");
+            $("resendSignupEmailBtn")?.classList.remove("hidden");
+        } else {
+            showAuthMessage(error.message || "Log in failed. Check your details and try again.");
+        }
     } finally {
-        if (button) { button.disabled = false; button.textContent = "Sign in"; }
+        if (button) { button.disabled = false; button.textContent = "Log in"; }
+    }
+});
+
+listen("forgotPasswordBtn", "click", async function () {
+    const email = $("loginEmail")?.value.trim().toLowerCase() || "";
+    if (!email) return showAuthMessage("Enter your email address first, then tap Forgot password.");
+    if (!db) return showAuthMessage("Supabase did not load. Refresh the page.");
+    const button = this;
+    button.disabled = true;
+    button.textContent = "Sending...";
+    try {
+        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: GOCAT_AUTH_REDIRECT_URL });
+        if (error) throw error;
+        showAuthMessage("If a GoCat account exists for that email, password reset instructions have been sent. Check your inbox and spam folder.", true);
+    } catch (error) {
+        console.error("Password reset request:", error);
+        showAuthMessage(error.message || "Could not send the password reset email. Try again shortly.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Forgot password?";
+    }
+});
+
+listen("resendSignupEmailBtn", "click", async function () {
+    if (!pendingVerificationEmail || !db) return showAuthMessage("Create an account first, then request a confirmation email.");
+    const button = this;
+    button.disabled = true;
+    button.textContent = "Sending...";
+    try {
+        const { error } = await db.auth.resend({ type: "signup", email: pendingVerificationEmail });
+        if (error) throw error;
+        showAuthMessage("A new confirmation email has been requested. Check your inbox and spam folder.", true);
+    } catch (error) {
+        console.error("Resend confirmation email:", error);
+        showAuthMessage(error.message || "Could not resend the confirmation email. Try again in a minute.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Resend confirmation email";
     }
 });
 
@@ -547,7 +639,7 @@ listen("googleLoginBtn", "click", async function () {
     try {
         const { error } = await db.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo: location.origin + location.pathname }
+            options: { redirectTo: GOCAT_AUTH_REDIRECT_URL }
         });
         if (error) throw error;
     } catch (error) {
@@ -560,44 +652,72 @@ listen("googleLoginBtn", "click", async function () {
 
 listen("registerForm", "submit", async function (event) {
     event.preventDefault();
-
-    const username = $("registerUsername")?.value.trim() || "";
-    const email = $("registerEmail")?.value.trim() || "";
+    const fullName = $("registerFullName")?.value.trim().replace(/\s+/g, " ") || "";
+    const username = $("registerUsername")?.value.trim().toLowerCase() || "";
+    const dateOfBirth = $("registerDob")?.value || "";
+    const email = $("registerEmail")?.value.trim().toLowerCase() || "";
     const password = $("registerPassword")?.value || "";
     const confirmPassword = $("registerConfirm")?.value || "";
     const button = this.querySelector('button[type="submit"]');
-
     if (!db) return showAuthMessage("Supabase is not connected.");
-    if (username.length < 3) return showAuthMessage("Username must have at least 3 characters.");
+    if (fullName.length < 2 || fullName.length > 80) return showAuthMessage("Enter your full name (2 to 80 characters).");
+    if (!/^[a-z0-9._]{3,20}$/.test(username)) return showAuthMessage("Username must be 3–20 characters and use only letters, numbers, dots or underscores.");
+    if (!isValidGoCatDateOfBirth(dateOfBirth)) return showAuthMessage("Enter a valid date of birth that is not in the future.");
+    if (!isGoCatStrongPassword(password)) return showAuthMessage("Use at least 8 characters with an uppercase letter, a lowercase letter and a number.");
     if (password !== confirmPassword) return showAuthMessage("Passwords do not match.");
-
     if (button) { button.disabled = true; button.textContent = "Creating account..."; }
-
     try {
+        const duplicate = await db.from("users").select("id").eq("username", username).maybeSingle();
+        if (duplicate.error) throw duplicate.error;
+        if (duplicate.data) throw new Error("That username is already taken. Choose another one.");
         const { data, error } = await db.auth.signUp({
-            email, password, options: { data: { username } }
+            email,
+            password,
+            options: {
+                emailRedirectTo: GOCAT_AUTH_REDIRECT_URL,
+                data: { username, full_name: fullName, date_of_birth: dateOfBirth }
+            }
         });
         if (error) throw error;
-
         if (data.session && data.user) {
+            pendingVerificationEmail = "";
             currentUser = data.user;
             await startGoCat();
+            showToast("Welcome to GoCat! Your account is ready.");
         } else {
-            openLoginScreen();
-            showAuthMessage("Account created. Confirm your email if required, then sign in.", true);
+            pendingVerificationEmail = email;
+            openLoginScreen("We sent a confirmation email to " + email + ". Confirm your email address before logging in, then use Resend confirmation email if needed.", true);
         }
-
     } catch (error) {
         console.error("Registration error:", error);
-        showAuthMessage(error.message || "Registration failed.");
-
+        showAuthMessage(error.message || "Could not create your account. Check your details and try again.");
     } finally {
         if (button) { button.disabled = false; button.textContent = "Create account"; }
     }
 });
 
-
-
+listen("resetPasswordForm", "submit", async function (event) {
+    event.preventDefault();
+    const password = $("resetPassword")?.value || "";
+    const confirmPassword = $("resetPasswordConfirm")?.value || "";
+    const button = this.querySelector('button[type="submit"]');
+    if (!isGoCatStrongPassword(password)) return showAuthMessage("Use at least 8 characters with an uppercase letter, a lowercase letter and a number.");
+    if (password !== confirmPassword) return showAuthMessage("The new passwords do not match.");
+    if (button) { button.disabled = true; button.textContent = "Saving..."; }
+    try {
+        const { data, error } = await db.auth.updateUser({ password });
+        if (error) throw error;
+        currentUser = data.user || currentUser;
+        showAuthMessage("Password updated. Opening your GoCat account...", true);
+        await startGoCat();
+        showToast("Your password has been updated.");
+    } catch (error) {
+        console.error("Password update:", error);
+        showAuthMessage(error.message || "Could not update your password. Open the reset email link again and retry.");
+    } finally {
+        if (button) { button.disabled = false; button.textContent = "Save new password"; }
+    }
+});
 /* ---------- 07 PROFILE, ADMIN, DATA LOADING ---------- */
 
 async function loadMyVoiceCallPrivacy() {
@@ -630,47 +750,66 @@ async function loadMyVoiceMessagePrivacy() {
     }
 }
 
+async function persistSignupDetails(profile, publicColumns) {
+    let nextProfile = { ...(profile || {}) };
+    const metadata = currentUser?.user_metadata || {};
+    const fullName = String(metadata.full_name || metadata.name || "").trim().slice(0, 80);
+    const dob = String(metadata.date_of_birth || "");
+
+    if (fullName && !nextProfile.full_name) {
+        const updated = await db.from("users").update({ full_name: fullName })
+            .eq("id", String(currentUser.id)).select(publicColumns).maybeSingle();
+        if (updated.error) throw updated.error;
+        if (updated.data) nextProfile = { ...nextProfile, ...updated.data };
+    }
+
+    if (isValidGoCatDateOfBirth(dob)) {
+        const saved = await db.from("gocat_account_private").upsert({
+            user_id: String(currentUser.id),
+            date_of_birth: dob,
+            updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (saved.error) throw saved.error;
+        const cleared = await db.auth.updateUser({ data: { date_of_birth: null } });
+        if (cleared.error) console.warn("GoCat private birth-date metadata cleanup:", cleared.error.message);
+        else if (cleared.data?.user) currentUser = cleared.data.user;
+    }
+    return nextProfile;
+}
+
 async function ensureProfile() {
-    const publicColumns = "id,username,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility";
+    const publicColumns = "id,username,full_name,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility";
     const existing = await db.from("users").select(publicColumns).eq("id", currentUser.id).maybeSingle();
     if (existing.error) throw existing.error;
 
     if (existing.data) {
-        currentProfile = existing.data;
+        currentProfile = await persistSignupDetails(existing.data, publicColumns);
         return;
     }
 
-    const base = (
-        currentUser.user_metadata?.username ||
-        (currentUser.email || "gocat_user").split("@")[0]
-    ).trim().replace(/\s+/g, "_").slice(0, 20) || "gocat_user";
+    const metadata = currentUser.user_metadata || {};
+    const base = (metadata.username || (currentUser.email || "gocat_user").split("@")[0])
+        .trim().replace(/\s+/g, "_").slice(0, 20) || "gocat_user";
+    const fullName = String(metadata.full_name || metadata.name || "").trim().slice(0, 80);
 
     for (let attempt = 0; attempt < 4; attempt++) {
-        const username = attempt === 0
-            ? base
-            : base.slice(0, 14) + "_" + Math.random().toString(36).slice(2, 6);
-
-        const insert = await db
-            .from("users")
-            .insert({ id: currentUser.id, username, email: currentUser.email, created_at: Date.now(), channel_theme: "emerald" })
-            .select("id,username,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility")
+        const username = attempt === 0 ? base : base.slice(0, 14) + "_" + Math.random().toString(36).slice(2, 6);
+        const insert = await db.from("users")
+            .insert({ id: currentUser.id, username, full_name: fullName, email: currentUser.email, created_at: Date.now(), channel_theme: "emerald" })
+            .select(publicColumns)
             .maybeSingle();
 
         if (!insert.error) {
-            currentProfile = insert.data || { id: currentUser.id, username, created_at: Date.now() };
+            currentProfile = await persistSignupDetails(insert.data || { id: currentUser.id, username, full_name: fullName, created_at: Date.now() }, publicColumns);
             return;
         }
-
         if (!/duplicate|unique/i.test(insert.error.message || "")) throw insert.error;
-
-        // Someone (or a database trigger) may have just created this profile.
         const again = await db.from("users").select(publicColumns).eq("id", currentUser.id).maybeSingle();
-        if (again.data) { currentProfile = again.data; return; }
+        if (again.error) throw again.error;
+        if (again.data) { currentProfile = await persistSignupDetails(again.data, publicColumns); return; }
     }
-
     throw new Error("Could not create your profile.");
 }
-
 async function loadAdminStatus() {
     isGoCatAdmin = false;
 
@@ -691,7 +830,7 @@ async function loadUsers() {
     // and moderation flags are never selected by the public profile query.
     const result = await db
         .from("users")
-        .select("id,username,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility")
+        .select("id,username,full_name,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility")
         .order("created_at", { ascending: false });
 
     if (result.error) throw result.error;
@@ -3232,6 +3371,10 @@ function renderProfile() {
     const privateRestricted = !own && profile.is_private === true && !isFollowing(profileId);
 
     if ($("profileUsername")) $("profileUsername").textContent = profile.username || getUsername(profileId);
+    if ($("profileFullName")) {
+        $("profileFullName").textContent = profile.full_name || "";
+        $("profileFullName").classList.toggle("hidden", !profile.full_name);
+    }
     if ($("profileChannelHeader")) $("profileChannelHeader").dataset.channelTheme = profile.channel_theme || "emerald";
     if ($("profileEmail")) $("profileEmail").textContent = own ? (currentUser?.email || "") : "";
     if ($("profileBio")) $("profileBio").textContent = profile.bio || "Welcome to GoCat.";
@@ -3242,6 +3385,7 @@ function renderProfile() {
         $("profileActionBtn").onclick = function () {
             if (own) {
                 $("editUsername").value = profile.username || "";
+                $("editFullName").value = profile.full_name || "";
                 $("editBio").value = profile.bio || "";
                 if ($("editAvatarFile")) $("editAvatarFile").value = "";
                 if ($("editChannelTheme")) $("editChannelTheme").value = profile.channel_theme || "emerald";
@@ -3407,12 +3551,14 @@ document.querySelectorAll("[data-profile-tab]").forEach(button => {
 listen("editProfileForm", "submit", async function (event) {
     event.preventDefault();
 
-    const username = $("editUsername")?.value.trim() || "";
+    const username = $("editUsername")?.value.trim().toLowerCase() || "";
+    const fullName = $("editFullName")?.value.trim().replace(/\s+/g, " ") || "";
     const bio = $("editBio")?.value.trim() || "";
     const channelTheme = $("editChannelTheme")?.value || "emerald";
     const avatarFile = $("editAvatarFile")?.files?.[0];
 
     if (username.length < 3) return showToast("Username must have at least 3 characters.");
+    if (fullName.length > 80) return showToast("Your full name must be 80 characters or fewer.");
     if (avatarFile && (!avatarFile.type.startsWith("image/") || avatarFile.size > 2 * 1024 * 1024)) {
         return showToast("Choose a JPG, PNG or WebP image under 2 MB.");
     }
@@ -3448,8 +3594,8 @@ listen("editProfileForm", "submit", async function (event) {
                 avatarPath = upload.data?.path || fallbackAvatarPath;
             }
         }
-        const result = await db.from("users").update({ username, bio, avatar_path: avatarPath, channel_theme: channelTheme })
-            .eq("id", currentUser.id).select("id,username,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility").single();
+        const result = await db.from("users").update({ username, full_name: fullName, bio, avatar_path: avatarPath, channel_theme: channelTheme })
+            .eq("id", currentUser.id).select("id,username,full_name,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility").single();
         if (result.error) throw result.error;
 
         currentProfile = { ...(currentProfile || {}), ...(result.data || {}) };
@@ -5167,7 +5313,7 @@ async function savePrivacyPreference(field, value, label) {
             return;
         }
         const result = await db.from("users").update({ [field]: value })
-            .eq("id", currentUser.id).select("id,username,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility").single();
+            .eq("id", currentUser.id).select("id,username,full_name,bio,avatar_path,created_at,channel_theme,is_private,show_followers,show_following,allow_messages_from,allow_comments_from,show_activity_status,send_read_receipts,account_discoverable,default_video_visibility").single();
         if (result.error) throw result.error;
         currentProfile = { ...(currentProfile || {}), ...(result.data || {}) };
         users = users.map(user => String(user.id) === String(currentUser.id)
@@ -5463,7 +5609,11 @@ listen("logoutBtn", "click", signOutGoCat);
 listen("settingsLogout", "click", signOutGoCat);
 
 if (db) {
-    db.auth.onAuthStateChange(event => {
+    db.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+            currentUser = session?.user || currentUser;
+            openPasswordResetScreen();
+        }
         if (event === "SIGNED_OUT" && currentUser) {
             currentUser = currentProfile = currentProfileUserId = currentChatUserId = null;
             isGoCatAdmin = false;
