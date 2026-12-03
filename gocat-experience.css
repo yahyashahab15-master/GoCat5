@@ -678,3 +678,42 @@
   #page-reels .reel-action-label{font-size:9px}
   #page-reels .reel-actions{left:7px;right:7px;padding:5px 4px}
 }
+
+
+/* GoCat account authentication — responsive, privacy-first signup and login. */
+.auth-modal-card{
+  width:min(100%,520px);
+  max-height:min(92dvh,900px);
+  padding:clamp(20px,4vw,32px);
+  border-color:rgba(22,210,138,.22);
+  background:radial-gradient(ellipse at 100% 0%,rgba(22,210,138,.09),transparent 38%),var(--panel);
+}
+.auth-eyebrow{margin:3px 0 8px;color:var(--accent);font-size:10px;font-weight:850;letter-spacing:.16em}
+.auth-modal-card h1{font-size:clamp(25px,4vw,30px);letter-spacing:-.045em}
+.auth-modal-card .auth-sub{margin-bottom:15px;line-height:1.45}
+.auth-modal-card .auth-divider{margin:12px 0 18px}
+.auth-modal-card .auth-form{gap:13px}
+.auth-modal-card .auth-form label{gap:7px;color:var(--muted);font-size:12px;font-weight:700}
+.auth-modal-card .auth-form input{box-sizing:border-box;min-height:44px;border-radius:12px;background:var(--bg2);font-size:14px}
+.auth-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.auth-password-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.auth-password-wrap input{padding-right:62px!important}
+.auth-password-toggle{position:absolute;right:8px;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:32px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:var(--accent);font-size:11px;font-weight:800;cursor:pointer}
+.auth-password-toggle:hover{background:var(--accent-soft)}
+.auth-login-tools{display:flex;justify-content:flex-end;margin-top:-5px}
+.auth-login-tools .text-btn{font-size:12px}
+.auth-field-note{color:var(--muted);font-size:10px;font-weight:500;line-height:1.45}
+.auth-submit-btn{min-height:46px;border-radius:12px;font-weight:800}
+.auth-modal-card .google-auth-btn{min-height:44px;border-radius:12px}
+.auth-modal-card .auth-switch{margin:3px 0 0;font-size:12px}
+.auth-resend-btn{min-height:42px;border-radius:11px}
+.auth-privacy-note{display:flex;align-items:flex-start;gap:7px;margin:2px 0 12px;color:var(--muted);font-size:10px;line-height:1.45}
+.auth-privacy-note span{flex:0 0 auto}
+.auth-modal-card .auth-message{line-height:1.5;overflow-wrap:anywhere}
+.profile-full-name{margin-top:4px;color:var(--muted);font-size:13px;font-weight:600}
+@media(max-width:520px){
+  .auth-modal-card{width:100%;max-height:94dvh;padding:18px;border-radius:18px}
+  .auth-field-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  .auth-modal-card .auth-form{gap:11px}
+  .auth-modal-card .auth-form input{min-height:43px}
+}
