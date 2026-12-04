@@ -493,6 +493,14 @@ function hasGoCatRecoveryReturn() {
     return query.get("type") === "recovery" || hash.get("type") === "recovery";
 }
 
+function getGoCatAuthReturnError() {
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+    const description = query.get("error_description") || hash.get("error_description");
+    const code = query.get("error_code") || hash.get("error_code") || query.get("error") || hash.get("error");
+    return description || (code ? "Google sign-in returned: " + code : "");
+}
+
 function isValidGoCatDateOfBirth(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
     const [year, month, day] = value.split("-").map(Number);
@@ -799,6 +807,87 @@ listen("registerForm", "submit", async function (event) {
 
     pendingRegistration = { fullName, username, dateOfBirth, email, password };
     await openGoCatPoliciesScreen();
+});
+
+listen("acceptPoliciesBtn", "click", async function () {
+    const accepted = [
+        $("acceptGoCatTerms")?.checked,
+        $("acceptGoCatPrivacy")?.checked,
+        $("acceptGoCatGuidelines")?.checked,
+        $("acceptGoCatAge")?.checked
+    ];
+    if (accepted.some(value => value !== true)) {
+        return showAuthMessage("Please accept all four GoCat policy points before continuing.");
+    }
+    if (!db) return showAuthMessage("GoCat account service is not connected. Refresh and try again.");
+
+    const registration = pendingRegistration;
+    let dateOfBirth = registration?.dateOfBirth || "";
+    const dobWrap = $("policyDobWrap");
+    const dobInput = $("policyDateOfBirth");
+    if (!registration && dobWrap && !dobWrap.classList.contains("hidden")) {
+        dateOfBirth = dobInput?.value || "";
+        if (!isValidGoCatDateOfBirth(dateOfBirth)) {
+            return showAuthMessage("Enter a valid date of birth. GoCat requires users to be at least 13, or older where local rules require it.");
+        }
+    }
+
+    const button = this;
+    button.disabled = true;
+    button.textContent = registration ? "Creating account…" : "Saving your choices…";
+    try {
+        if (registration) {
+            const { data, error } = await db.auth.signUp({
+                email: registration.email,
+                password: registration.password,
+                options: {
+                    emailRedirectTo: GOCAT_AUTH_REDIRECT_URL,
+                    data: {
+                        username: registration.username,
+                        full_name: registration.fullName,
+                        date_of_birth: registration.dateOfBirth,
+                        gocat_policy_version: GOCAT_POLICY_VERSION,
+                        gocat_policy_accepted: true,
+                        gocat_policy_accepted_at: new Date().toISOString()
+                    }
+                }
+            });
+            if (error) throw error;
+            pendingRegistration = null;
+            if (data.session && data.user) {
+                pendingVerificationEmail = "";
+                currentUser = data.user;
+                await startGoCat();
+                showToast("Welcome to GoCat! Your account is ready.");
+            } else {
+                pendingVerificationEmail = registration.email;
+                openLoginScreen(
+                    "Your account request is ready. Confirm the email we sent, then log in to open GoCat.",
+                    true
+                );
+            }
+            return;
+        }
+
+        if (!currentUser) throw new Error("Your GoCat session expired. Please log in and accept the policies again.");
+        await ensureProfile();
+        if (dateOfBirth) {
+            const dobResult = await db.from("gocat_account_private").upsert({
+                user_id: String(currentUser.id),
+                date_of_birth: dateOfBirth,
+                updated_at: new Date().toISOString()
+            }, { onConflict: "user_id" });
+            if (dobResult.error) throw dobResult.error;
+        }
+        await saveCurrentGoCatPolicyAcceptance();
+        await startGoCat();
+    } catch (error) {
+        console.error("GoCat policy/account creation:", error);
+        showAuthMessage(error.message || "GoCat could not save your policy acceptance. Please try again.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Agree & continue";
+    }
 });
 
 listen("resetPasswordForm", "submit", async function (event) {
@@ -1202,7 +1291,21 @@ document.addEventListener("visibilitychange", () => {
 async function startGoCat() {
     try {
         if (!currentUser) throw new Error("No signed-in user was found.");
+
+        const hasSavedAcceptance = await hasCurrentGoCatPolicyAcceptance();
+        const metadata = currentUser.user_metadata || {};
+        const acceptedDuringSignup =
+            metadata.gocat_policy_version === GOCAT_POLICY_VERSION &&
+            metadata.gocat_policy_accepted === true;
+
+        if (!hasSavedAcceptance && !acceptedDuringSignup) {
+            await openGoCatPoliciesScreen();
+            return;
+        }
+
         await ensureProfile();
+        if (!hasSavedAcceptance) await saveCurrentGoCatPolicyAcceptance();
+
         await loadMyVoiceCallPrivacy();
         await loadMyVoiceMessagePrivacy();
         await loadAdminStatus();
@@ -1218,41 +1321,17 @@ async function startGoCat() {
         activateIncomingShareInbox();
     } catch (error) {
         console.error("GoCat startup:", error);
-        if (isInstalledGoCatApp()) {
-            currentUser = null;
-            currentProfile = null;
-            currentProfileUserId = null;
-            openLoginScreen(
-                supabaseServiceRestricted
-                    ? "GoCat account services are temporarily restricted. Reconnect and try again."
-                    : "Could not load your account: " + (error.message || error)
-            );
-            if (supabaseServiceRestricted) renderSupabaseRestrictionBanner();
-            return;
-        }
         if (supabaseServiceRestricted) {
-            // Keep the browser preview usable while the public backend recovers.
             await startGuestGoCat();
             renderSupabaseRestrictionBanner();
             return;
         }
         openApp();
-        openLoginScreen("Could not load your account: " + (error.message || error));
+        openLoginScreen("Could not load your GoCat account: " + (error.message || error));
     }
 }
 
 async function startGuestGoCat() {
-    if (isInstalledGoCatApp()) {
-        currentUser = null;
-        currentProfile = null;
-        currentProfileUserId = null;
-        currentChatUserId = null;
-        isGoCatAdmin = false;
-        notifications = [];
-        openLoginScreen("Sign in to your GoCat account to continue.");
-        renderSupabaseRestrictionBanner();
-        return;
-    }
     currentUser = null;
     currentProfile = null;
     currentProfileUserId = null;
@@ -5724,10 +5803,6 @@ async function signOutGoCat() {
         users = []; videos = []; posts = []; follows = []; notifications = [];
         if (chatRealtimeChannel) db.removeChannel(chatRealtimeChannel);
         chatRealtimeChannel = null;
-        if (isInstalledGoCatApp()) {
-            openLoginScreen("You have signed out. Log in to continue.", true);
-            return;
-        }
         await startGuestGoCat();
         showToast("Signed out. You are browsing as a guest.");
 
@@ -5763,29 +5838,24 @@ const withTimeout = (promise, ms, message) => Promise.race([
 
 async function initializeGoCat() {
     const loader = $("loader");
-    const installed = isInstalledGoCatApp();
+    isInstalledGoCatApp(); // Add the standalone class, but never require login just to browse.
     const entryParams = new URLSearchParams(window.location.search);
-    const exploreRequested = entryParams.get("gocatExplore") === "1";
     const authStart = entryParams.get("gocatAuthStart") || "";
     const authReturn = hasGoCatAuthReturn();
-    const shouldEnterApp = installed || exploreRequested || !!authStart || authReturn;
-
-    // The normal website URL is a public GoCat introduction and install page.
-    // Browser guest browsing is an intentional route, never the installed-app default.
-    if (!shouldEnterApp) {
-        $("publicEntry")?.classList.remove("hidden");
-        loader?.classList.add("hide");
-        return;
-    }
 
     $("publicEntry")?.classList.add("hidden");
 
     try {
-        if (!db) throw new Error("The GoCat sign-in service could not load. Check your internet connection.");
+        if (!db) {
+            await startGuestGoCat();
+            if (authStart === "register") openRegisterScreen();
+            else if (authStart === "login") openLoginScreen();
+            loader?.classList.add("hide");
+            return;
+        }
 
         const sessionResult = await withTimeout(db.auth.getSession(), 15000, "GoCat account connection timed out.");
         if (sessionResult.error) throw sessionResult.error;
-
         const session = sessionResult.data.session;
 
         if (session?.user) {
@@ -5797,36 +5867,26 @@ async function initializeGoCat() {
             }
         } else if (hasGoCatRecoveryReturn()) {
             openPasswordResetScreen();
-        } else if (installed) {
-            openLoginScreen("Sign in to your GoCat account to continue.");
-        } else if (authStart === "register") {
-            openRegisterScreen();
-        } else if (authStart === "login" || authReturn) {
-            openLoginScreen(authReturn ? "" : "Log in to your GoCat account.");
-        } else if (exploreRequested) {
-            await startGuestGoCat();
         } else {
-            openLoginScreen("Log in or create an account to continue.");
+            await startGuestGoCat();
+            if (authReturn) {
+                const authError = getGoCatAuthReturnError();
+                openLoginScreen(authError || "Sign-in did not complete. You can retry or keep browsing GoCat.");
+            } else if (authStart === "register") {
+                openRegisterScreen();
+            } else if (authStart === "login") {
+                openLoginScreen();
+            }
         }
-
     } catch (error) {
         console.error("GOCAT STARTUP ERROR:", error);
-        if (installed || authStart || authReturn) {
-            openLoginScreen(
-                supabaseServiceRestricted
-                    ? "GoCat sign-in is temporarily unavailable. Check the service status and try again."
-                    : "GoCat could not connect to your account service. Check your connection and retry."
-            );
-            if (supabaseServiceRestricted) renderSupabaseRestrictionBanner();
-        } else if (supabaseServiceRestricted && exploreRequested) {
-            await startGuestGoCat();
-            renderSupabaseRestrictionBanner();
+        await startGuestGoCat();
+        if (authStart === "register") openRegisterScreen();
+        else if (authStart === "login" || authReturn) {
+            openLoginScreen(getGoCatAuthReturnError() || "GoCat could not connect to your account service: " + (error.message || error));
         } else {
-            updateUserInterface();
-            await startGuestGoCat();
-            showToast("GoCat opened in browser preview mode. Some content may be unavailable: " + (error.message || error));
+            showToast("GoCat is open in browse mode, but some content could not load: " + (error.message || error));
         }
-
     } finally {
         loader?.classList.add("hide");
     }
