@@ -8,7 +8,6 @@
   --gocat-auth-border: #dce9df;
   --gocat-auth-field: #f7fbf8;
 }
-#publicEntry { display: none !important; }
 
 #authScreen.auth-modal {
   position: fixed !important;
