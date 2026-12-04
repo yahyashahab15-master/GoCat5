@@ -5867,12 +5867,30 @@ const withTimeout = (promise, ms, message) => Promise.race([
 
 async function initializeGoCat() {
     const loader = $("loader");
-    isInstalledGoCatApp(); // Add the standalone class, but never require login just to browse.
+    const installed = isInstalledGoCatApp();
     const entryParams = new URLSearchParams(window.location.search);
     const authStart = entryParams.get("gocatAuthStart") || "";
     const authReturn = hasGoCatAuthReturn();
+    const recoveryReturn = hasGoCatRecoveryReturn();
+    const wantsGuestExplore = entryParams.get("gocatExplore") === "1";
+
+    // On a normal browser visit, show the GoCat welcome page first.
+    // The visitor chooses whether to explore on the web or install the PWA.
+    if (!installed && !wantsGuestExplore && !authStart && !authReturn && !recoveryReturn) {
+        $("publicEntry")?.classList.remove("hidden");
+        loader?.classList.add("hide");
+        return;
+    }
 
     $("publicEntry")?.classList.add("hidden");
+
+    // The "Explore on the web" choice deliberately starts a guest session,
+    // even if this browser previously signed in to a GoCat account.
+    if (!installed && wantsGuestExplore && !authStart && !authReturn && !recoveryReturn) {
+        await startGuestGoCat();
+        loader?.classList.add("hide");
+        return;
+    }
 
     try {
         if (!db) {
