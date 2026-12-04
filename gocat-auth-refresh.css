@@ -562,3 +562,40 @@
 #authScreen .auth-modal-card,
 #authScreen .auth-modal-card * { min-width: 0; }
 #authScreen .auth-modal-card { overflow-wrap: anywhere; }
+
+
+/* Keep the Google label from inheriting the legacy circular icon-span styling. */
+#authScreen .google-auth-btn {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  justify-self: stretch;
+  padding: 0 14px !important;
+}
+#authScreen .google-auth-btn .google-auth-label {
+  display: inline-block !important;
+  width: auto !important;
+  max-width: calc(100% - 30px);
+  min-width: 0;
+  height: auto !important;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+#authScreen .google-auth-btn > svg {
+  display: block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+}
