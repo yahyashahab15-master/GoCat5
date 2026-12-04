@@ -132,6 +132,8 @@ const db = window.supabase?.createClient
 
 let currentUser = null, currentProfile = null, isGoCatAdmin = false;
 let pendingVerificationEmail = "";
+let pendingRegistration = null;
+const GOCAT_POLICY_VERSION = "2026-12-04";
 let currentProfileUserId = null, currentCommentVideoId = null, currentCommentPostId = null, currentCommentParentId = null, currentChatUserId = null;
 let followListProfileId = null, followListKind = "followers";
 let followRequests = [];
@@ -389,7 +391,7 @@ function showAuthMessage(message, success = false) {
     const el = $("authMessage");
     if (!el) return;
     el.textContent = message;
-    el.style.color = success ? "var(--accent)" : "var(--red)";
+    el.dataset.success = success ? "true" : "false";
 }
 
 const showModal = id => {
@@ -499,7 +501,8 @@ function isValidGoCatDateOfBirth(value) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     date.setHours(0, 0, 0, 0);
-    return date <= today;
+    const minDate = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+    return date <= minDate;
 }
 
 function isGoCatStrongPassword(value) {
@@ -513,6 +516,7 @@ function openLoginScreen(message = "", success = false) {
     $("authScreen")?.classList.remove("hidden");
     $("loginForm")?.classList.remove("hidden");
     $("registerForm")?.classList.add("hidden");
+    $("policyAcceptance")?.classList.add("hidden");
     $("resetPasswordForm")?.classList.add("hidden");
     $("resendSignupEmailBtn")?.classList.toggle("hidden", !pendingVerificationEmail);
     if ($("authTitle")) $("authTitle").textContent = "Welcome back";
@@ -527,17 +531,95 @@ function openRegisterScreen() {
     $("authScreen")?.classList.remove("hidden");
     $("loginForm")?.classList.add("hidden");
     $("registerForm")?.classList.remove("hidden");
+    $("policyAcceptance")?.classList.add("hidden");
     $("resetPasswordForm")?.classList.add("hidden");
     $("resendSignupEmailBtn")?.classList.add("hidden");
-    if ($("authTitle")) $("authTitle").textContent = "Join GoCat";
-    if ($("authSubtitle")) $("authSubtitle").textContent = "Create your account and find your community.";
+    if ($("authTitle")) $("authTitle").textContent = "Create your account";
+    if ($("authSubtitle")) $("authSubtitle").textContent = "Join GoCat and find your community.";
     showAuthMessage("");
     const dob = $("registerDob");
     if (dob) {
         const today = new Date();
-        dob.max = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
+        const minDate = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+        dob.max = [minDate.getFullYear(), String(minDate.getMonth()+1).padStart(2,"0"), String(minDate.getDate()).padStart(2,"0")].join("-");
     }
     setTimeout(() => $("registerFullName")?.focus(), 60);
+}
+
+async function openGoCatPoliciesScreen() {
+    document.body.classList.add("gocat-auth-first");
+    $("app")?.classList.remove("hidden");
+    $("authScreen")?.classList.remove("hidden");
+    $("loginForm")?.classList.add("hidden");
+    $("registerForm")?.classList.add("hidden");
+    $("resetPasswordForm")?.classList.add("hidden");
+    $("policyAcceptance")?.classList.remove("hidden");
+    $("resendSignupEmailBtn")?.classList.add("hidden");
+    if ($("authTitle")) $("authTitle").textContent = "A few GoCat basics";
+    if ($("authSubtitle")) $("authSubtitle").textContent = "Review the policies and accept all four points before using your account.";
+    ["acceptGoCatTerms", "acceptGoCatPrivacy", "acceptGoCatGuidelines", "acceptGoCatAge"].forEach(id => {
+        const input = $(id);
+        if (input) input.checked = false;
+    });
+
+    const dobWrap = $("policyDobWrap");
+    const dobInput = $("policyDateOfBirth");
+    if (dobWrap && dobInput) {
+        dobWrap.classList.add("hidden");
+        if (pendingRegistration) {
+            dobInput.value = pendingRegistration.dateOfBirth;
+        } else if (currentUser) {
+            try {
+                const result = await db.from("gocat_account_private")
+                    .select("date_of_birth")
+                    .eq("user_id", String(currentUser.id))
+                    .maybeSingle();
+                if (result.error) throw result.error;
+                if (result.data?.date_of_birth) {
+                    dobInput.value = String(result.data.date_of_birth).slice(0, 10);
+                } else {
+                    dobWrap.classList.remove("hidden");
+                    const today = new Date();
+                    const minDate = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+                    dobInput.max = [minDate.getFullYear(), String(minDate.getMonth()+1).padStart(2,"0"), String(minDate.getDate()).padStart(2,"0")].join("-");
+                }
+            } catch (error) {
+                console.warn("Private date-of-birth check:", error.message || error);
+                dobWrap.classList.remove("hidden");
+            }
+        }
+    }
+    showAuthMessage("");
+}
+
+function goBackFromPolicies() {
+    if (pendingRegistration) openRegisterScreen();
+    else openLoginScreen();
+}
+
+async function hasCurrentGoCatPolicyAcceptance() {
+    if (!currentUser || !db) return false;
+    const result = await db.from("gocat_policy_acceptances")
+        .select("policy_version")
+        .eq("user_id", String(currentUser.id))
+        .eq("policy_version", GOCAT_POLICY_VERSION)
+        .maybeSingle();
+    if (result.error) throw result.error;
+    return !!result.data;
+}
+
+async function saveCurrentGoCatPolicyAcceptance() {
+    if (!currentUser || !db) throw new Error("Sign in before saving your policy acceptance.");
+    const result = await db.from("gocat_policy_acceptances").insert({
+        user_id: String(currentUser.id),
+        policy_version: GOCAT_POLICY_VERSION,
+        terms_accepted: true,
+        privacy_accepted: true,
+        community_guidelines_accepted: true,
+        age_confirmed: true,
+        accepted_at: new Date().toISOString()
+    });
+    if (result.error && result.error.code !== "23505") throw result.error;
 }
 
 function openPasswordResetScreen() {
@@ -546,6 +628,7 @@ function openPasswordResetScreen() {
     $("authScreen")?.classList.remove("hidden");
     $("loginForm")?.classList.add("hidden");
     $("registerForm")?.classList.add("hidden");
+    $("policyAcceptance")?.classList.add("hidden");
     $("resetPasswordForm")?.classList.remove("hidden");
     $("resendSignupEmailBtn")?.classList.add("hidden");
     if ($("authTitle")) $("authTitle").textContent = "Choose a new password";
@@ -555,7 +638,6 @@ function openPasswordResetScreen() {
 }
 
 function closeAuthModal() {
-    if (isInstalledGoCatApp()) return;
     document.body.classList.remove("gocat-auth-first");
     $("authScreen")?.classList.add("hidden");
     showAuthMessage("");
@@ -577,6 +659,7 @@ function openApp() {
 listen("showRegister", "click", openRegisterScreen);
 listen("showLogin", "click", () => openLoginScreen());
 listen("resetBackToLogin", "click", () => openLoginScreen());
+listen("backToRegisterBtn", "click", goBackFromPolicies);
 listen("authCloseBtn", "click", closeAuthModal);
 listen("continueGuestBtn", "click", closeAuthModal);
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuthModal));
@@ -589,7 +672,10 @@ document.addEventListener("click", event => {
         if (input) {
             const reveal = input.type === "password";
             input.type = reveal ? "text" : "password";
-            toggle.textContent = reveal ? "Hide" : "Show";
+            toggle.innerHTML = reveal
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-3 3.5"/><path d="M6.2 6.3C3.6 8 2 12 2 12s3.6 6 10 6c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+            toggle.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
             toggle.setAttribute("aria-pressed", String(reveal));
         }
     }
@@ -666,24 +752,27 @@ listen("resendSignupEmailBtn", "click", async function () {
 });
 
 listen("googleLoginBtn", "click", async function () {
-    if (!db) return showAuthMessage("Supabase did not load. Refresh GoCat and try again.");
+    if (!db) return showAuthMessage("GoCat account service did not load. Refresh and try again.");
     const button = this;
     button.disabled = true;
     const googleLabel = button.querySelector(".google-auth-label");
-    if (googleLabel) googleLabel.textContent = "Connecting to Google…";
+    if (googleLabel) googleLabel.textContent = "Opening Google…";
     try {
         const { error } = await db.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo: GOCAT_AUTH_REDIRECT_URL }
+            options: {
+                redirectTo: GOCAT_AUTH_REDIRECT_URL,
+                queryParams: { prompt: "select_account" }
+            }
         });
         if (error) throw error;
     } catch (error) {
-        console.error("Google sign-in:", error);
+        console.error("GoCat Google OAuth error:", error);
         const detail = String(error.message || "Please try again.");
         const providerUnavailable = /provider.*(not enabled|disabled)|unsupported provider|google.*not.*enabled/i.test(detail);
         showAuthMessage(providerUnavailable
-            ? "Google sign-in is not enabled in the GoCat authentication project yet. The Google provider needs a web OAuth client ID and secret in Supabase."
-            : "Google sign-in could not start: " + detail);
+            ? "Google sign-in is disabled in GoCat's Supabase Auth settings. Enable the Google provider and add its Google web OAuth Client ID and Secret."
+            : "Google sign-in could not start: " + detail + " Check the Google provider and redirect URL settings in Supabase.");
         button.disabled = false;
         if (googleLabel) googleLabel.textContent = "Continue with Google";
     }
@@ -697,42 +786,19 @@ listen("registerForm", "submit", async function (event) {
     const email = $("registerEmail")?.value.trim().toLowerCase() || "";
     const password = $("registerPassword")?.value || "";
     const confirmPassword = $("registerConfirm")?.value || "";
-    const button = this.querySelector('button[type="submit"]');
-    if (!db) return showAuthMessage("Supabase is not connected.");
+    if (!db) return showAuthMessage("GoCat account service is not connected. Refresh and try again.");
     if (fullName.length < 2 || fullName.length > 80) return showAuthMessage("Enter your full name (2 to 80 characters).");
     if (!/^[a-z0-9._]{3,20}$/.test(username)) return showAuthMessage("Username must be 3–20 characters and use only letters, numbers, dots or underscores.");
-    if (!isValidGoCatDateOfBirth(dateOfBirth)) return showAuthMessage("Enter a valid date of birth that is not in the future.");
+    if (!isValidGoCatDateOfBirth(dateOfBirth)) return showAuthMessage("GoCat accounts require an age of at least 13, or a higher minimum age where local rules require it.");
     if (!isGoCatStrongPassword(password)) return showAuthMessage("Use at least 8 characters with an uppercase letter, a lowercase letter and a number.");
     if (password !== confirmPassword) return showAuthMessage("Passwords do not match.");
-    if (button) { button.disabled = true; button.textContent = "Creating account..."; }
-    try {
-        const duplicate = await db.from("users").select("id").eq("username", username).maybeSingle();
-        if (duplicate.error) throw duplicate.error;
-        if (duplicate.data) throw new Error("That username is already taken. Choose another one.");
-        const { data, error } = await db.auth.signUp({
-            email,
-            password,
-            options: {
-                emailRedirectTo: GOCAT_AUTH_REDIRECT_URL,
-                data: { username, full_name: fullName, date_of_birth: dateOfBirth }
-            }
-        });
-        if (error) throw error;
-        if (data.session && data.user) {
-            pendingVerificationEmail = "";
-            currentUser = data.user;
-            await startGoCat();
-            showToast("Welcome to GoCat! Your account is ready.");
-        } else {
-            pendingVerificationEmail = email;
-            openLoginScreen("We sent a confirmation email to " + email + ". Confirm your email address before logging in, then use Resend confirmation email if needed.", true);
-        }
-    } catch (error) {
-        console.error("Registration error:", error);
-        showAuthMessage(error.message || "Could not create your account. Check your details and try again.");
-    } finally {
-        if (button) { button.disabled = false; button.textContent = "Create account"; }
-    }
+
+    const duplicate = await db.from("users").select("id").eq("username", username).maybeSingle();
+    if (duplicate.error) return showAuthMessage("Could not check username availability: " + duplicate.error.message);
+    if (duplicate.data) return showAuthMessage("That username is already taken. Choose another one.");
+
+    pendingRegistration = { fullName, username, dateOfBirth, email, password };
+    await openGoCatPoliciesScreen();
 });
 
 listen("resetPasswordForm", "submit", async function (event) {
