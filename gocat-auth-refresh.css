@@ -539,3 +539,20 @@
 .gocat-installed-app #authScreen .auth-modal-backdrop {
   background: rgba(8,35,18,.18) !important;
 }
+
+#authScreen .gocat-policy-dob {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  background: #f6fbf7;
+}
+#authScreen .gocat-policy-dob label {
+  display: grid;
+  gap: 7px;
+  color: #354c3c;
+  font-size: 11px;
+  font-weight: 700;
+}
+#authScreen .gocat-policy-dob .auth-field-note { margin-top: 1px; }
