@@ -601,8 +601,14 @@ async function openGoCatPoliciesScreen() {
 }
 
 function goBackFromPolicies() {
-    if (pendingRegistration) openRegisterScreen();
-    else openLoginScreen();
+    if (pendingRegistration) {
+        openRegisterScreen();
+    } else if (currentUser) {
+        signOutGoCat();
+        showToast("Browsing as a guest. You can sign in again when you are ready to accept the policies.");
+    } else {
+        openLoginScreen();
+    }
 }
 
 async function hasCurrentGoCatPolicyAcceptance() {
@@ -646,6 +652,12 @@ function openPasswordResetScreen() {
 }
 
 function closeAuthModal() {
+    const policyStepOpen = $("policyAcceptance") && !$("policyAcceptance").classList.contains("hidden");
+    if (currentUser && policyStepOpen) {
+        signOutGoCat();
+        showToast("You are browsing GoCat as a guest. Accept the policies next time to use your account.");
+        return;
+    }
     document.body.classList.remove("gocat-auth-first");
     $("authScreen")?.classList.add("hidden");
     showAuthMessage("");
