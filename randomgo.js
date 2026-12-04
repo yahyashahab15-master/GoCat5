@@ -766,6 +766,23 @@ listen("googleLoginBtn", "click", async function () {
     const googleLabel = button.querySelector(".google-auth-label");
     if (googleLabel) googleLabel.textContent = "Opening Google…";
     try {
+        // Supabase exposes which social providers are enabled through this public settings endpoint.
+        // This lets GoCat show a precise setup message rather than appearing to do nothing.
+        try {
+            const settingsResponse = await guardedSupabaseFetch(SUPABASE_URL + "/auth/v1/settings", {
+                headers: { apikey: SUPABASE_KEY }
+            });
+            if (settingsResponse.ok) {
+                const authSettings = await settingsResponse.json();
+                if (authSettings?.external && authSettings.external.google === false) {
+                    throw new Error("Google provider is disabled in Supabase Auth. Enable Google and add the Google web OAuth Client ID and Secret.");
+                }
+            }
+        } catch (settingsError) {
+            if (/Google provider is disabled/i.test(settingsError.message || "")) throw settingsError;
+            console.warn("GoCat could not read Supabase provider status before OAuth:", settingsError.message || settingsError);
+        }
+
         const { error } = await db.auth.signInWithOAuth({
             provider: "google",
             options: {
