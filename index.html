@@ -61,7 +61,7 @@
 <link rel="stylesheet" href="/gocat-experience.css">
 <link rel="stylesheet" href="/gocat-entry.css">
 <link rel="stylesheet" href="/gocat-auth-refresh.css">
-    <link rel="stylesheet" href="/gocat-entry-premium.css">
+    <link rel="stylesheet" href="<link rel="stylesheet" href="/gocat-landing-v2.css">">
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script defer src="/gocat-media.js"></script>
@@ -90,163 +90,211 @@
   <symbol id="logo" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/webp;base64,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"/></symbol>
 </svg>
 
-<!-- PUBLIC WEB ENTRY: visitors can explore here or install the GoCat app -->
-<main id="publicEntry" class="gocat-public-entry" aria-label="GoCat public introduction">
-  <header class="gocat-entry-nav">
-    <a class="gocat-entry-brand" href="/" aria-label="GoCat home">
-      <img src="/gocat-logo.svg" alt="">
-      <strong>GoCat</strong>
-    </a>
-    <nav class="gocat-entry-nav-links" aria-label="Public navigation">
-      <a href="#entry-discover">Discover</a>
-      <a href="#entry-creators">For creators</a>
-      <a href="#entry-communities">Communities</a>
+<!-- PUBLIC WEB ENTRY — GoCat landing experience v2 -->
+<main id="publicEntry" class="gc-landing" aria-label="GoCat public introduction">
+  <div class="gc-topline">
+    <span class="gc-topline-dot" aria-hidden="true"></span>
+    <span>A creative space for videos, stories, conversations and communities</span>
+    <a href="/?gocatExplore=1">Explore GoCat <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <header class="gc-nav-wrap">
+    <nav class="gc-nav" aria-label="Main navigation">
+      <a class="gc-brand" href="/" aria-label="GoCat home">
+        <img src="/gocat-logo.svg" alt="" width="42" height="42">
+        <span>GoCat</span>
+      </a>
+      <div class="gc-nav-links">
+        <a href="#gc-experience">The experience</a>
+        <a href="#gc-creators">For creators</a>
+        <a href="#gc-community">Communities</a>
+      </div>
+      <div class="gc-nav-actions">
+        <a class="gc-login" href="/?gocatAuthStart=login">Log in</a>
+        <a class="gc-button gc-button-dark gc-nav-signup" href="/?gocatAuthStart=register">Create account <span aria-hidden="true">↗</span></a>
+      </div>
     </nav>
-    <div class="gocat-entry-actions">
-      <a class="gocat-entry-login" href="/?gocatAuthStart=login">Log in</a>
-      <button class="gocat-entry-primary" type="button" data-gocat-install>Install GoCat</button>
-      <a class="gocat-entry-secondary" href="/?gocatAuthStart=register">Create account</a>
-    </div>
   </header>
 
-  <section class="gocat-entry-hero" aria-labelledby="gocatEntryTitle">
-    <div class="gocat-entry-copy">
-      <div class="gocat-entry-kicker">A more connected creative space</div>
-      <h1 id="gocatEntryTitle">Discover more.<br><span>Create without limits.</span></h1>
-      <p class="gocat-entry-lede">A home for videos, Reels, stories, conversations and communities. Find creators you care about, share what you make and build something that is yours.</p>
-      <div class="gocat-entry-hero-actions">
-        <a class="gocat-entry-primary" href="/?gocatAuthStart=register">
-          Create your GoCat account
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="gocat-entry-secondary" href="/?gocatExplore=1">
-          Explore GoCat on the web
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
-        </a>
+  <section class="gc-hero" aria-labelledby="gc-hero-title">
+    <div class="gc-hero-copy">
+      <div class="gc-eyebrow"><span class="gc-eyebrow-line"></span> DISCOVER · CREATE · CONNECT</div>
+      <h1 id="gc-hero-title">Your world.<br><span>Your people.</span><br>Your GoCat.</h1>
+      <p class="gc-hero-lede">A place to find what inspires you, share what you make and build real communities around the things you love.</p>
+      <div class="gc-hero-actions">
+        <a class="gc-button gc-button-green" href="/?gocatAuthStart=register">Create your account <span aria-hidden="true">↗</span></a>
+        <a class="gc-button gc-button-outline" href="/?gocatExplore=1"><span class="gc-play-icon" aria-hidden="true">▶</span> Explore on the web</a>
       </div>
-      <p class="gocat-entry-footnote">Browse in your browser. Install GoCat for a dedicated, full-screen app experience.</p>
-      <div class="gocat-entry-proof" aria-label="GoCat features">
-        <div class="gocat-entry-proof-item"><strong>Videos + Reels</strong><span>Watch and create</span></div>
-        <div class="gocat-entry-proof-divider"></div>
-        <div class="gocat-entry-proof-item"><strong>Creator spaces</strong><span>Build your channel</span></div>
-        <div class="gocat-entry-proof-divider"></div>
-        <div class="gocat-entry-proof-item"><strong>Communities</strong><span>Find your people</span></div>
+      <div class="gc-hero-note"><span class="gc-note-check" aria-hidden="true">✓</span> Start exploring in your browser. No download required.</div>
+      <div class="gc-hero-formats" aria-label="GoCat content formats">
+        <div><strong>01</strong><span>Watch</span></div>
+        <i aria-hidden="true"></i>
+        <div><strong>02</strong><span>Create</span></div>
+        <i aria-hidden="true"></i>
+        <div><strong>03</strong><span>Connect</span></div>
       </div>
     </div>
 
-    <div class="gocat-entry-showcase" aria-label="Preview of the GoCat application">
-      <div class="gocat-entry-showcase-glow"></div>
-      <div class="gocat-entry-window">
-        <div class="gocat-entry-window-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gocat-entry-window-address"></span></div>
-        <div class="gocat-entry-product">
-          <aside class="gocat-entry-product-rail" aria-hidden="true">
-            <div class="gocat-entry-product-logo"><img src="/gocat-logo.svg" alt="">GoCat</div>
-            <span class="gocat-entry-rail-line active"></span>
-            <span class="gocat-entry-rail-line"></span>
-            <span class="gocat-entry-rail-line short"></span>
-            <span class="gocat-entry-rail-line"></span>
-            <span class="gocat-entry-rail-line active"></span>
-            <span class="gocat-entry-rail-line short"></span>
-            <span class="gocat-entry-rail-line"></span>
+    <div class="gc-hero-visual" aria-label="A visual preview of GoCat">
+      <div class="gc-visual-halo gc-halo-one"></div>
+      <div class="gc-visual-halo gc-halo-two"></div>
+      <div class="gc-browser-frame">
+        <div class="gc-browser-bar">
+          <div class="gc-browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="gc-browser-address"><span class="gc-lock" aria-hidden="true">⌑</span> gocat.vercel.app</div>
+          <span class="gc-browser-menu" aria-hidden="true">•••</span>
+        </div>
+        <div class="gc-product-ui">
+          <aside class="gc-product-sidebar" aria-hidden="true">
+            <div class="gc-product-brand"><img src="/gocat-logo.svg" alt=""> <b>GoCat</b></div>
+            <div class="gc-side-item active"><span>⌂</span> Discover</div>
+            <div class="gc-side-item"><span>▣</span> Videos</div>
+            <div class="gc-side-item"><span>◉</span> Reels</div>
+            <div class="gc-side-item"><span>◎</span> Stories</div>
+            <div class="gc-side-separator"></div>
+            <div class="gc-side-label">YOUR SPACE</div>
+            <div class="gc-side-item"><span>◫</span> Communities</div>
+            <div class="gc-side-item"><span>✉</span> Messages</div>
+            <div class="gc-side-item"><span>▤</span> Creator Studio</div>
+            <div class="gc-sidebar-profile"><span class="gc-avatar-dot">G</span><span><b>Your profile</b><small>Make it yours</small></span></div>
           </aside>
-          <div class="gocat-entry-product-main">
-            <div class="gocat-entry-product-top"><strong>Discover</strong><span class="gocat-entry-product-search"></span></div>
-            <div class="gocat-entry-product-banner">
-              <div class="gocat-entry-product-banner-text"><small>YOUR NEXT DISCOVERY STARTS HERE</small><strong>Made to be explored.</strong></div>
+          <div class="gc-product-main">
+            <div class="gc-product-heading">
+              <div><small>YOUR CREATIVE SPACE</small><strong>Discover something new.</strong></div>
+              <span class="gc-search-pill">⌕ <small>Search GoCat</small></span>
             </div>
-            <div class="gocat-entry-product-section-head"><strong>Selected for you</strong><span>VIEW ALL</span></div>
-            <div class="gocat-entry-preview-grid">
-              <article class="gocat-entry-preview-card"><div class="gocat-entry-preview-thumb one"></div><strong>Beyond the ordinary</strong><span>Featured video</span></article>
-              <article class="gocat-entry-preview-card"><div class="gocat-entry-preview-thumb two"></div><strong>Ideas in motion</strong><span>Creator Reel</span></article>
-              <article class="gocat-entry-preview-card"><div class="gocat-entry-preview-thumb three"></div><strong>Made by creators</strong><span>Community pick</span></article>
+            <div class="gc-product-tabs"><b>For you</b><span>Following</span><span>Explore</span><span>Creators</span></div>
+            <div class="gc-product-feature">
+              <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1100&q=85" alt="" loading="lazy">
+              <div class="gc-feature-shade"></div>
+              <div class="gc-feature-copy"><small>THE WORLD IS YOUR CANVAS</small><strong>Find a little<br>more wonder.</strong><span>Explore videos and ideas from everywhere.</span></div>
+              <span class="gc-feature-tag">FEATURED</span>
+            </div>
+            <div class="gc-product-row-head"><b>Picked for discovery</b><span>VIEW ALL ↗</span></div>
+            <div class="gc-product-cards">
+              <article class="gc-mini-card"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy"><b>Outside the usual</b><small>Video · Explore</small></article>
+              <article class="gc-mini-card"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy"><b>Ideas after dark</b><small>Reel · Inspiration</small></article>
+              <article class="gc-mini-card"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy"><b>Made with purpose</b><small>Creator · Studio</small></article>
             </div>
           </div>
         </div>
       </div>
-      <div class="gocat-entry-float-card">
-        <div class="gocat-entry-float-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6l8 6 8-6v12"/><path d="M4 18h16"/></svg></div>
-        <div><strong>Your next chapter starts here</strong><span>Watch · Create · Connect</span></div>
-      </div>
+      <div class="gc-float-note gc-float-note-top"><span class="gc-float-icon">✦</span><span><b>Made for discovery</b><small>Find your next favourite</small></span></div>
+      <div class="gc-float-note gc-float-note-bottom"><span class="gc-float-stack"><i></i><i></i><i></i></span><span><b>One home for your creativity</b><small>Watch · Share · Belong</small></span></div>
+      <div class="gc-visual-caption">A closer look at the GoCat experience</div>
     </div>
   </section>
 
-  <section id="entry-discover" class="gocat-entry-section">
-    <div class="gocat-entry-section-heading">
-      <span class="gocat-entry-section-kicker">One platform. More ways to create.</span>
-      <h2>Everything you come here for, in one place.</h2>
-      <p>Move between watching, publishing and connecting without losing the people and ideas that make the experience worth coming back to.</p>
+  <section class="gc-trust-strip" aria-label="GoCat platform highlights">
+    <div><span class="gc-strip-mark">◉</span><b>Long-form videos</b><small>Go deeper into what you love</small></div>
+    <div><span class="gc-strip-mark">▣</span><b>Short-form Reels</b><small>Quick ideas, fresh perspectives</small></div>
+    <div><span class="gc-strip-mark">◎</span><b>Stories and posts</b><small>Share the moments in between</small></div>
+    <div><span class="gc-strip-mark">⌘</span><b>Communities</b><small>Find people who get it</small></div>
+  </section>
+
+  <section id="gc-experience" class="gc-section gc-experience">
+    <div class="gc-section-intro">
+      <div class="gc-eyebrow"><span class="gc-eyebrow-line"></span> MORE THAN A FEED</div>
+      <h2>Everything you love to share.<br><span>In one place.</span></h2>
+      <p>Move naturally between watching, creating and connecting. Your interests are not limited to one format, and neither is GoCat.</p>
     </div>
-    <div class="gocat-entry-feature-grid">
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></div>
-        <h3>Videos and Reels</h3><p>Discover longer videos and short-form ideas, follow creators and build a feed around the topics you enjoy.</p>
+
+    <div class="gc-bento">
+      <article class="gc-bento-card gc-bento-video">
+        <img class="gc-bento-image" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=85" alt="" loading="lazy">
+        <div class="gc-bento-overlay"></div>
+        <div class="gc-bento-content"><span class="gc-card-kicker">01 / WATCH</span><h3>Stories worth<br>staying for.</h3><p>Explore longer videos and Reels across the interests that move you.</p><a href="/?gocatExplore=1">Explore videos <span aria-hidden="true">↗</span></a></div>
+        <span class="gc-bento-corner">VIDEO + REELS</span>
       </article>
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
-        <h3>Stories and posts</h3><p>Share updates, photos and everyday moments with the people who follow your channel.</p>
+
+      <article class="gc-bento-card gc-bento-stories">
+        <div class="gc-story-art">
+          <div class="gc-story-image gc-story-image-a"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=450&q=80" alt="" loading="lazy"></div>
+          <div class="gc-story-image gc-story-image-b"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=450&q=80" alt="" loading="lazy"></div>
+          <div class="gc-story-image gc-story-image-c"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=450&q=80" alt="" loading="lazy"></div>
+          <span class="gc-story-plus">+</span>
+        </div>
+        <div class="gc-bento-content"><span class="gc-card-kicker">02 / SHARE</span><h3>Little moments.<br>Big expressions.</h3><p>Post updates, photos and Stories that bring your day to life.</p></div>
       </article>
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.5 2.2-6 5.5-6s5.5 2.5 5.5 6M14 15c3.6-.8 7 .9 7.5 4"/></svg></div>
-        <h3>Communities</h3><p>Find topic-based spaces, meet people with shared interests and make smaller creators easier to discover.</p>
+
+      <article id="gc-community" class="gc-bento-card gc-bento-community">
+        <div class="gc-community-art" aria-hidden="true">
+          <span class="gc-community-orbit orbit-a"></span><span class="gc-community-orbit orbit-b"></span>
+          <div class="gc-community-core">G</div>
+          <span class="gc-community-node node-a">✦</span><span class="gc-community-node node-b">◉</span><span class="gc-community-node node-c">⌘</span><span class="gc-community-node node-d">↗</span>
+        </div>
+        <div class="gc-bento-content"><span class="gc-card-kicker">03 / BELONG</span><h3>Find your corner<br>of the internet.</h3><p>Join topic-based communities and connect around shared interests.</p></div>
       </article>
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 3z"/><path d="M8 9h8M8 13h5"/></svg></div>
-        <h3>Private conversations</h3><p>Keep up with mutuals and continue conversations with direct messages and group chats.</p>
-      </article>
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-7"/></svg></div>
-        <h3>Creator Studio</h3><p>Manage uploads, edit Reels and keep an eye on your channel's content and performance.</p>
-      </article>
-      <article class="gocat-entry-feature">
-        <div class="gocat-entry-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.3 8.5 8 10 4.7-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h3>Privacy controls</h3><p>Set account visibility, manage follow requests and choose who can reach you through your settings.</p>
+
+      <article class="gc-bento-card gc-bento-studio">
+        <div class="gc-studio-art" aria-hidden="true">
+          <div class="gc-studio-window">
+            <div class="gc-studio-toolbar"><i></i><i></i><i></i><span>CREATOR STUDIO</span></div>
+            <div class="gc-studio-columns"><div class="gc-studio-canvas"><span></span><i></i></div><div class="gc-studio-tools"><b></b><b></b><b></b><b></b></div></div>
+            <div class="gc-studio-timeline"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="gc-bento-content"><span class="gc-card-kicker">04 / MAKE</span><h3>Your ideas, your<br>creative space.</h3><p>Bring your channel together with tools for publishing and creating.</p><a href="/?gocatAuthStart=register">Start creating <span aria-hidden="true">↗</span></a></div>
       </article>
     </div>
   </section>
 
-  <section id="entry-creators" class="gocat-entry-section" style="padding-top:0">
-    <div class="gocat-entry-creator-band">
-      <div>
-        <span class="gocat-entry-section-kicker">Built around creators</span>
-        <h2>Your channel.<br>Your work. Your community.</h2>
-        <p>Build a recognizable home for your content, share across formats and connect with the audience you grow over time.</p>
-        <div class="gocat-entry-hero-actions"><a class="gocat-entry-primary" href="/?gocatAuthStart=register">Start your channel</a></div>
-      </div>
-      <div id="entry-communities" class="gocat-entry-creator-tiles">
-        <div class="gocat-entry-creator-tile"><strong>Long-form video</strong><span>Give your ideas room to breathe.</span></div>
-        <div class="gocat-entry-creator-tile"><strong>Short-form Reels</strong><span>Make quick stories and edits.</span></div>
-        <div class="gocat-entry-creator-tile"><strong>Topic communities</strong><span>Be found by people who care.</span></div>
-        <div class="gocat-entry-creator-tile"><strong>One creator profile</strong><span>Bring your content into one home.</span></div>
-      </div>
+  <section id="gc-creators" class="gc-creator-section">
+    <div class="gc-creator-copy">
+      <div class="gc-eyebrow gc-eyebrow-light"><span class="gc-eyebrow-line"></span> BUILT AROUND CREATORS</div>
+      <h2>Make a space<br>that feels like <span>yours.</span></h2>
+      <p>Your channel is more than a collection of uploads. Give your videos, Reels, posts and community a home people can recognise and return to.</p>
+      <a class="gc-button gc-button-lime" href="/?gocatAuthStart=register">Build your GoCat space <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="gc-creator-visual">
+      <div class="gc-creator-image-main"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=85" alt="Creative workspace" loading="lazy"></div>
+      <div class="gc-creator-image-small"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=550&q=80" alt="" loading="lazy"></div>
+      <div class="gc-creator-label"><span>YOUR CHANNEL</span><b>One place to grow your ideas.</b></div>
     </div>
   </section>
 
-  <section class="gocat-entry-download" aria-labelledby="entryDownloadTitle">
-    <span class="gocat-entry-section-kicker">Take GoCat with you</span>
-    <h2 id="entryDownloadTitle">A dedicated GoCat experience.</h2>
-    <p>Install GoCat from your browser for a focused, full-screen app. Prefer not to install? You can keep exploring the web version.</p>
-    <div class="gocat-entry-download-actions">
-      <button class="gocat-entry-primary" type="button" data-gocat-install>
-        Install GoCat
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg>
-      </button>
-      <a class="gocat-entry-secondary" href="/?gocatExplore=1">Continue on the web</a>
+  <section class="gc-how-section">
+    <div class="gc-section-intro gc-how-intro">
+      <div class="gc-eyebrow"><span class="gc-eyebrow-line"></span> YOUR NEXT CHAPTER</div>
+      <h2>Start simple.<br><span>Make it yours.</span></h2>
     </div>
-    <div id="entryInstallHelp" class="gocat-entry-install-help" hidden>
+    <div class="gc-how-steps">
+      <article><span>01</span><div><h3>Find your people</h3><p>Explore creators, formats and communities that match your interests.</p></div></article>
+      <article><span>02</span><div><h3>Share your point of view</h3><p>Publish videos, Reels, Stories and posts in your own way.</p></div></article>
+      <article><span>03</span><div><h3>Build something together</h3><p>Connect with your audience and take part in the communities you care about.</p></div></article>
+    </div>
+  </section>
+
+  <section class="gc-final-cta">
+    <div class="gc-cta-orbit gc-cta-orbit-a"></div><div class="gc-cta-orbit gc-cta-orbit-b"></div>
+    <div class="gc-eyebrow gc-eyebrow-light"><span class="gc-eyebrow-line"></span> YOUR SPACE IS WAITING</div>
+    <h2>There's a place<br>for what <span>you create.</span></h2>
+    <p>Come discover, share and connect on GoCat.</p>
+    <div class="gc-hero-actions gc-cta-actions">
+      <a class="gc-button gc-button-lime" href="/?gocatAuthStart=register">Create your GoCat account <span aria-hidden="true">↗</span></a>
+      <a class="gc-button gc-button-glass" href="/?gocatExplore=1">Explore as a guest</a>
+    </div>
+  </section>
+
+  <section class="gc-install-section">
+    <div class="gc-install-icon"><img src="/gocat-logo.svg" alt="" width="54" height="54"></div>
+    <div class="gc-install-copy"><div class="gc-eyebrow"><span class="gc-eyebrow-line"></span> TAKE GOCAT WITH YOU</div><h2>A more focused way to GoCat.</h2><p>Install GoCat for a dedicated, full-screen experience—or keep using the web version whenever you like.</p></div>
+    <div class="gc-install-actions"><button class="gc-button gc-button-dark" type="button" data-gocat-install>Install GoCat <span aria-hidden="true">↓</span></button><a href="/?gocatExplore=1">Continue in browser <span aria-hidden="true">↗</span></a></div>
+    <div id="entryInstallHelp" class="gc-install-help" hidden>
       <strong>Install GoCat from your browser</strong>
       <p><b>Android:</b> open the browser menu and choose Install app or Add to Home screen.</p>
       <p><b>iPhone or iPad:</b> in Safari, open Share and choose Add to Home Screen.</p>
-      <p><b>Desktop:</b> use the install icon in the browser address bar, or choose Install GoCat from the browser menu when available.</p>
+      <p><b>Desktop:</b> use the install icon in the browser address bar or choose Install GoCat from the browser menu when available.</p>
       <p>After installation, open GoCat from your home screen or app list and sign in to your account.</p>
-      <button type="button" class="gocat-entry-login" data-entry-install-close>Close</button>
+      <button type="button" data-entry-install-close>Close</button>
     </div>
   </section>
 
-  <footer class="gocat-entry-footer">
-    <a class="gocat-entry-footer-brand" href="/"><img src="/gocat-logo.svg" alt="">GoCat</a>
-    <span>Discover · Create · Connect</span>
-    <div class="gocat-entry-footer-links"><a href="/?gocatAuthStart=login">Log in</a><a href="/?gocatAuthStart=register">Create account</a><a href="/?gocatExplore=1">Explore</a></div>
-    <span>© 2026 GoCat</span>
+  <footer class="gc-footer">
+    <a class="gc-brand gc-footer-brand" href="/"><img src="/gocat-logo.svg" alt="" width="34" height="34"><span>GoCat</span></a>
+    <p>Discover more. Create freely. Find your people.</p>
+    <div class="gc-footer-links"><a href="#gc-experience">Experience</a><a href="#gc-creators">Creators</a><a href="/?gocatAuthStart=login">Log in</a><a href="/?gocatAuthStart=register">Create account</a></div>
+    <small>© 2026 GoCat</small>
   </footer>
 </main>
 <!-- LOADER -->
